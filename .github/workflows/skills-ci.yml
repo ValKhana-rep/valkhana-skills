@@ -1,0 +1,352 @@
+name: Skills CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate skills repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # (a) Self-consistency: every vendored row in SOURCES.md at HEAD must
+      # equal the folder's tree at HEAD. (b) Base protection, pull requests
+      # only: any change to a vendored row or tree relative to the base the
+      # PR merge commit was built on (HEAD^1; base.sha only when HEAD has a
+      # single parent) fails unless the PR carries the `vendored-update`
+      # label, the owner's explicit authorization path; mandatory reviews
+      # still apply. On push only (a) runs; base protection is enforced on
+      # the PR through the required PR ruleset and label. Checkout must keep
+      # fetch-depth 0 so HEAD^1 and the base trees are available.
+      - name: Vendored skills unchanged
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          set -euo pipefail
+          parse() { sed -nE 's/^\| *([A-Za-z0-9._-]+) *\| *`([0-9a-f]{40})` *\|.*$/\1 \2/p' | sort; }
+          fail=0
+          head_table=$(git show HEAD:SOURCES.md | parse)
+          if [ -z "$head_table" ]; then
+            echo "FAIL: no vendored skill rows parsed from SOURCES.md at HEAD"; exit 1
+          fi
+          base=""
+          if [ "${EVENT_NAME:-}" = "pull_request" ]; then
+            if git rev-parse -q --verify "HEAD^2" >/dev/null 2>&1; then
+              base=$(git rev-parse "HEAD^1")
+            elif [ -n "${BASE_SHA:-}" ]; then
+              base="$BASE_SHA"
+            else
+              echo "FAIL: pull_request event without a merge parent or base SHA"; exit 1
+            fi
+          else
+            echo "NOTE: ${EVENT_NAME:-local} run; self-consistency check only (base protection runs on the PR)"
+          fi
+          base_table=""
+          if [ -n "$base" ]; then
+            if ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+              echo "FAIL: base commit $base is not available"; exit 1
+            fi
+            if ! base_sources=$(git show "$base:SOURCES.md"); then
+              echo "FAIL: cannot read SOURCES.md at base $base"; exit 1
+            fi
+            base_table=$(parse <<< "$base_sources")
+            if [ -z "$base_table" ]; then
+              echo "FAIL: no vendored skill rows parsed from SOURCES.md at base $base"; exit 1
+            fi
+            echo "Base: $(git rev-parse "$base")"
+          fi
+          vendored=$(printf '%s\n%s\n' "$head_table" "$base_table" | cut -d' ' -f1 | sed '/^$/d' | sort -u)
+          head_vendored=$(cut -d' ' -f1 <<< "$head_table")
+          authored=$(git show HEAD:SOURCES.md | awk '/^## /{insec=($0=="## ValKhana-authored")} insec' \
+            | sed -nE 's/^- `([A-Za-z0-9._-]+)`.*$/\1/p')
+          while read -r name; do
+            [ -n "$name" ] || continue
+            if grep -qxF "$name" <<< "$vendored"; then
+              echo "FAIL: $name is listed as ValKhana-authored but is vendored at HEAD or base"; fail=1
+            fi
+          done <<< "$authored"
+
+          # (a) Self-consistency at HEAD.
+          while read -r skill hash; do
+            if ! actual=$(git rev-parse -q --verify "HEAD:skills/$skill" 2>/dev/null); then
+              echo "FAIL: skills/$skill listed in SOURCES.md but missing"; fail=1; continue
+            fi
+            if [ "$actual" != "$hash" ]; then
+              echo "FAIL: skills/$skill tree $actual != SOURCES.md $hash"; fail=1
+            else
+              echo "PASS: skills/$skill matches $hash"
+            fi
+          done <<< "$head_table"
+          for dir in skills/*/; do
+            name=$(basename "$dir")
+            if grep -qxF "$name" <<< "$head_vendored"; then
+              continue
+            elif grep -qxF "$name" <<< "$authored"; then
+              echo "PASS: skills/$name is ValKhana-authored"
+            else
+              echo "FAIL: skills/$name is neither vendored nor ValKhana-authored"; fail=1
+            fi
+          done
+
+          # (b)/(c) Base protection.
+          if [ -n "$base" ]; then
+            changes=0
+            while IFS= read -r line; do
+              [ -n "$line" ] || continue
+              case "$line" in
+                "< "*) echo "CHANGED: row removed or altered (base): ${line#< }" ;;
+                "> "*) echo "CHANGED: row added or altered (HEAD): ${line#> }" ;;
+              esac
+              changes=1
+            done < <(diff <(printf '%s\n' "$base_table") <(printf '%s\n' "$head_table") | grep -E '^[<>] ' || true)
+            while read -r skill hash; do
+              actual=$(git rev-parse -q --verify "HEAD:skills/$skill" 2>/dev/null || echo "missing")
+              if [ "$actual" != "$hash" ]; then
+                echo "CHANGED: tree skills/$skill at HEAD $actual != base $hash"; changes=1
+              fi
+            done <<< "$base_table"
+            if [ "$changes" -eq 0 ]; then
+              echo "PASS: vendored rows and trees unchanged from base"
+            elif [ "${EVENT_NAME:-}" = "pull_request" ] && grep -qF '"vendored-update"' <<< "${PR_LABELS:-}"; then
+              echo "PASS: vendored changes authorized by the vendored-update label (reviews still required)"
+            else
+              echo "FAIL: vendored rows or trees changed without the vendored-update label"; fail=1
+            fi
+          fi
+          exit "$fail"
+
+      # Every tracked SKILL.md (any letter case) must sit at
+      # skills/<name>/SKILL.md, with <name> not starting with a dot; this
+      # catches nested and dot-folder skills. Every tracked skills/<name>/
+      # folder must have a tracked SKILL.md. No tracked file may sit
+      # directly in skills/.
+      - name: Skill layout
+        shell: bash
+        run: |
+          set -euo pipefail
+          fail=0
+          while IFS= read -r -d '' path; do
+            lower=$(printf '%s' "${path##*/}" | tr '[:upper:]' '[:lower:]')
+            [ "$lower" = "skill.md" ] || continue
+            if [[ "$path" =~ ^skills/[A-Za-z0-9_-][A-Za-z0-9._-]*/SKILL\.md$ ]]; then
+              echo "PASS: $path"
+            else
+              echo "FAIL: $path is not at skills/<name>/SKILL.md"; fail=1
+            fi
+          done < <(git ls-files -z)
+          while IFS= read -r -d '' path; do
+            if [[ "$path" =~ ^skills/[^/]+$ ]]; then
+              echo "FAIL: $path sits directly in skills/, not in a skills/<name>/ folder"; fail=1
+            fi
+          done < <(git ls-files -z -- skills)
+          folders=$(git ls-files -z -- skills | tr '\0' '\n' | sed -nE 's#^skills/([^/]+)/.*$#\1#p' | sort -u)
+          if [ -z "$folders" ]; then
+            echo "FAIL: no tracked skill folders"; fail=1
+          fi
+          while IFS= read -r -d '' path; do
+            if [[ "/$path" == */SKILL.md/* ]]; then
+              echo "FAIL: $path is inside a directory named SKILL.md"; fail=1
+            fi
+          done < <(git ls-files -z)
+          while read -r name; do
+            [ -n "$name" ] || continue
+            entry="skills/$name/SKILL.md"
+            # Require exactly one line "<mode> <sha> <stage>\t<path>" whose
+            # path equals entry and whose mode is 100644 (regular file blob).
+            lines=$(git ls-files -s -z -- "$entry" | tr '\0' '\n')
+            count=$(printf '%s' "$lines" | grep -c '' || true)
+            meta=${lines%%$'\t'*}
+            lpath=${lines#*$'\t'}
+            if [ "$count" -eq 1 ] && [ "$lpath" = "$entry" ] && [ "${meta%% *}" = "100644" ]; then
+              echo "PASS: $entry is a tracked regular file"
+            else
+              echo "FAIL: skills/$name has no exact tracked regular-file $entry"; fail=1
+            fi
+          done <<< "$folders"
+          exit "$fail"
+
+      # Parses the frontmatter of every tracked skills/<name>/SKILL.md with
+      # PyYAML (SafeLoader, duplicate mapping keys rejected). Fails closed if
+      # PyYAML is not importable; there is no bash fallback. Only paths are
+      # printed, never file content or parser messages.
+      - name: Skill frontmatter
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re
+          import subprocess
+          import sys
+
+          try:
+              import yaml
+          except ImportError:
+              print("FAIL: PyYAML (import yaml) is not available; cannot validate skill frontmatter")
+              sys.exit(1)
+
+
+          class UniqueKeyLoader(yaml.SafeLoader):
+              pass
+
+
+          def construct_unique_mapping(loader, node, deep=False):
+              loader.flatten_mapping(node)
+              seen = set()
+              for key_node, _ in node.value:
+                  key = loader.construct_object(key_node, deep=deep)
+                  try:
+                      duplicate = key in seen
+                  except TypeError:
+                      raise yaml.constructor.ConstructorError(
+                          None, None, "unhashable mapping key", key_node.start_mark)
+                  if duplicate:
+                      raise yaml.constructor.ConstructorError(
+                          None, None, "duplicate mapping key", key_node.start_mark)
+                  seen.add(key)
+              return yaml.SafeLoader.construct_mapping(loader, node, deep=deep)
+
+
+          UniqueKeyLoader.add_constructor(
+              yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, construct_unique_mapping)
+
+
+          def check(path):
+              folder = path.split("/")[1]
+              try:
+                  with open(path, "r", encoding="utf-8", newline="") as handle:
+                      lines = handle.read().splitlines()
+              except (OSError, UnicodeDecodeError):
+                  return False
+              if not lines or lines[0] != "---":
+                  return False
+              try:
+                  end = lines.index("---", 1)
+              except ValueError:
+                  return False
+              try:
+                  data = yaml.load("\n".join(lines[1:end]) + "\n", Loader=UniqueKeyLoader)
+              except yaml.YAMLError:
+                  return False
+              if not isinstance(data, dict):
+                  return False
+              name = data.get("name")
+              description = data.get("description")
+              if not isinstance(name, str) or name != folder:
+                  return False
+              if not isinstance(description, str) or not description.strip():
+                  return False
+              return True
+
+
+          listing = subprocess.run(["git", "ls-files", "-z"], check=True, capture_output=True).stdout
+          paths = sorted(
+              p for p in listing.decode("utf-8", "surrogateescape").split("\0")
+              if re.fullmatch(r"skills/[^/]+/SKILL\.md", p))
+          if not paths:
+              print("FAIL: no tracked skills/<name>/SKILL.md files")
+              sys.exit(1)
+          failed = False
+          for path in paths:
+              if check(path):
+                  print(f"PASS: {path}")
+              else:
+                  print(f"FAIL: {path}")
+                  failed = True
+          sys.exit(1 if failed else 0)
+          PY
+
+      - name: Relative links resolve in valkhana-workflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          fail=0
+          while IFS= read -r -d '' file; do
+            dir=$(dirname "$file")
+            while IFS= read -r target; do
+              case "$target" in
+                http://*|https://*|mailto:*|'#'*|'') continue ;;
+              esac
+              path=${target%%#*}
+              if [ -e "$dir/$path" ]; then
+                echo "PASS: $file -> $target"
+              else
+                echo "FAIL: $file -> $target (missing $dir/$path)"; fail=1
+              fi
+            done < <(grep -oE '\]\([^)[:space:]]+\)' "$file" | sed -E 's/^\]\((.*)\)$/\1/' || true)
+          done < <(find skills/valkhana-workflow -name '*.md' -print0)
+          exit "$fail"
+
+      - name: No secrets and no executables
+        shell: bash
+        run: |
+          set -euo pipefail
+          fail=0
+          # Every ValKhana-authored skill listed in SOURCES.md: tracked entries
+          # only, each must be a regular non-executable file (mode 100644)
+          # ending in .md. Executables (100755), symlinks (120000) and
+          # submodules (160000) fail.
+          authored=$(git show HEAD:SOURCES.md | awk '/^## /{insec=($0=="## ValKhana-authored")} insec' \
+            | sed -nE 's/^- `([A-Za-z0-9._-]+)`.*$/\1/p')
+          if [ -z "$authored" ]; then
+            echo "FAIL: no ValKhana-authored skills parsed from SOURCES.md"; fail=1
+          fi
+          while read -r name; do
+            [ -n "$name" ] || continue
+            entries=$(git ls-files -s -- "skills/$name")
+            if [ -z "$entries" ]; then
+              echo "FAIL: no tracked files in skills/$name"; fail=1; continue
+            fi
+            bad=0
+            while IFS= read -r entry; do
+              [ -n "$entry" ] || continue
+              mode=${entry%% *}
+              path=${entry#*$'\t'}
+              if [ "$mode" != "100644" ] || [[ "$path" != *.md ]]; then
+                echo "FAIL: $path (mode $mode) is not a plain Markdown file"; bad=1
+              fi
+            done <<< "$entries"
+            if [ "$bad" -eq 0 ]; then
+              echo "PASS: skills/$name tracks only mode 100644 Markdown files"
+            else
+              fail=1
+            fi
+          done <<< "$authored"
+          # Character classes keep these patterns from matching their own source.
+          # The GitHub pattern covers ghp_/gho_/ghu_/ghs_/ghr_ tokens, including
+          # installation tokens of the form ghs_<digits>_<JWT>.
+          # Every tracked file is scanned, binary ones included (-a treats them
+          # as text). Only file names are printed (-l), never matched content.
+          # git grep exit 1 means no match; any other non-zero exit means the
+          # scan itself failed, which also fails.
+          rc=0
+          hits=$(git grep -laE --no-color \
+               -e 'g[h][pousr]_[A-Za-z0-9_.-]{20,}' \
+               -e 'github_pa[t]_[A-Za-z0-9_]{20,}' \
+               -e '-----BEGI[N] [A-Z ]*PRIVATE KEY-----' \
+               -e 's[k]-[A-Za-z0-9_-]{20,}' \
+               -e 'A[SK]IA[0-9A-Z]{16}' \
+               -- .) || rc=$?
+          if [ "$rc" -eq 0 ]; then
+            echo "FAIL: possible secret found in:"; echo "$hits"; fail=1
+          elif [ "$rc" -eq 1 ]; then
+            echo "PASS: no secret patterns found"
+          else
+            echo "FAIL: secret scan error (git grep exit $rc)"; fail=1
+          fi
+          exit "$fail"

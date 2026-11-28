@@ -21,6 +21,12 @@ Each entry is a reviewed, unmodified upstream skill folder. The **tree hash** is
 | sol-loop | `9d2b1c1b00bf54e1b4e6e6243aec6d39037ce624` | |
 | takeover | `54cfa8d25b9a356cc826daa964979e8cdce377ad` | |
 
+## ValKhana-authored
+
+These skills are written in this repository. They are not vendored and have no upstream. The repository CI reads this list.
+
+- `valkhana-workflow` — ValKhana coordination and policy layer; baseline 2026-11-28. Refers to the TStack skills above by name only and copies none of their procedures.
+
 ## Not included here
 
 These are deliberately not in this repository:
