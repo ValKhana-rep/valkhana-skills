@@ -271,11 +271,16 @@ jobs:
           sys.exit(1 if failed else 0)
           PY
 
-      - name: Relative links resolve in valkhana-workflow
+      - name: Relative links resolve in ValKhana-authored skills
         shell: bash
         run: |
           set -euo pipefail
           fail=0
+          authored=$(git show HEAD:SOURCES.md | awk '/^## /{insec=($0=="## ValKhana-authored")} insec' \
+            | sed -nE 's/^- `([A-Za-z0-9._-]+)`.*$/\1/p')
+          if [ -z "$authored" ]; then
+            echo "FAIL: no ValKhana-authored skills parsed from SOURCES.md"; exit 1
+          fi
           while IFS= read -r -d '' file; do
             dir=$(dirname "$file")
             while IFS= read -r target; do
@@ -289,7 +294,10 @@ jobs:
                 echo "FAIL: $file -> $target (missing $dir/$path)"; fail=1
               fi
             done < <(grep -oE '\]\([^)[:space:]]+\)' "$file" | sed -E 's/^\]\((.*)\)$/\1/' || true)
-          done < <(find skills/valkhana-workflow -name '*.md' -print0)
+          done < <(while read -r name; do
+            [ -n "$name" ] || continue
+            find "skills/$name" -name '*.md' -print0
+          done <<< "$authored")
           exit "$fail"
 
       - name: No secrets and no executables

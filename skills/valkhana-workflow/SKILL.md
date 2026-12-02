@@ -84,6 +84,8 @@ The orchestrator runs this through a native T3 thread, delegates with `delegate_
 
 Also vendored but outside the default workflow: `takeover`, `modernize` — use only when relevant.
 
+For UI, design-system, animation, video or 3D work, load `valkhana-design` (ValKhana-authored in this repository); it routes to the right design skill or tool.
+
 Authorized source and pin: the TStack skills are vendored in `Hurbur/valkhana-skills` from `t3dotgg/tstack`, at approved repository commit `6e8f3c71bd228fabab681c6daf923efa01532611`. `valkhana-workflow` itself is installed from the same repository at its own approved commit, which is recorded at install time.
 
 `t3-workflows` is T3's own skill for authoring and running durable T3 workflows. It is present on some machines and is not part of this repository. Use it only when the task involves T3 workflows.

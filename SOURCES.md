@@ -1,6 +1,6 @@
 # Approved skill sources
 
-Each vendored entry is a reviewed, unmodified upstream skill folder, pinned to an approved upstream commit. The **tree hash** is the Git tree SHA of the folder, which the Skills CLI also records as `skillFolderHash` in its lock file. If the two match, the installed copy is the approved one.
+Each vendored entry is a reviewed, unmodified upstream skill folder, pinned to an approved upstream commit. The **tree hash** is the Git tree SHA of the folder, which the Skills CLI records as `skillFolderHash` in the global lock file (`~/.agents/.skill-lock.json`). If the two match, the installed copy came from the approved tree. A project `skills-lock.json` written by `skills@1.9.0` stores a SHA-256 `computedHash` instead, which is not a Git tree hash; there, compare the installed files with the repository at the pinned commit.
 
 ## t3dotgg/tstack
 
@@ -62,7 +62,7 @@ Each vendored entry is a reviewed, unmodified upstream skill folder, pinned to a
 - Licence: MIT, Copyright (c) 2026 Nate Herk. The full text is in `third-party/scroll-craft-LICENSE`.
 - Approved upstream commit: `75d81f74e83692add18cd7a8a8e078b8a887a579` (2026-09-30, "Security and Windows fixes, engine teardown (0.3.1)")
 - Upstream folder: `plugins/nateherk-design/skills/scroll-craft`
-- Paid service path: the skill ships `scripts/kie.mjs`, a client for the paid kie.ai service. It exits before any network call when no `KIE_AI_API_KEY` is present. It looks for the key in the environment, then in the nearest `.env` in the working directory or up to seven parent directories, so a key in a home-directory `.env` would be found. With a key it contacts `api.kie.ai` and uploads local reference images to `kieai.redpandaai.co`; `scripts/doctor.mjs --probe` calls it when a key is found. ValKhana keeps that path disabled: no key is provisioned on any machine, and the `valkhana-design` routing skill (added separately) forbids it.
+- Paid service path: the skill ships `scripts/kie.mjs`, a client for the paid kie.ai service. It exits before any network call when no `KIE_AI_API_KEY` is present. It looks for the key in the environment, then in the nearest `.env` in the working directory or up to seven parent directories, so a key in a home-directory `.env` would be found. With a key it contacts `api.kie.ai` and uploads local reference images to `kieai.redpandaai.co`; `scripts/doctor.mjs --probe` calls it when a key is found. ValKhana keeps that path disabled: no key is provisioned on any machine, and the `valkhana-design` routing skill forbids it.
 - Distribution: Windows Desktop only, for Codex, OpenCode and Antigravity. Desktop Claude Code keeps the marketplace plugin `nateherk-design` 0.3.1, whose skill folder tree equals the vendored tree at the time of pinning. The plugin cache on Windows has CRLF line endings, so its raw files hash differently; with line endings normalized to LF the tree is identical.
 
 | Skill | Tree hash (`skillFolderHash`) | Extra files |
@@ -74,6 +74,7 @@ Each vendored entry is a reviewed, unmodified upstream skill folder, pinned to a
 These skills are written in this repository. They are not vendored and have no upstream. The repository CI reads this list.
 
 - `valkhana-workflow` — ValKhana coordination and policy layer; baseline 2026-11-28. Refers to the TStack skills above by name only and copies none of their procedures.
+- `valkhana-design` — ValKhana design routing skill; chooses the design skill or tool, keeps one design record per project, keeps paid paths off. Refers to the vendored design skills by name only and copies none of their procedures.
 
 ## Not included here
 
