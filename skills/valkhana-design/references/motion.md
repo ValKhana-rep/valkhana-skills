@@ -17,11 +17,11 @@ Pick the simplest tool that does the job. Return to [SKILL.md](../SKILL.md) for 
 
 - Never combine overlapping motion frameworks in one deliverable (for example HyperFrames and Remotion, or two UI motion libraries).
 - Video rendering, headless 3D rendering and FFmpeg encoding run on the Windows Desktop only. Never install rendering stacks on Main, Auxiliary or Hub.
-- Remotion and HyperFrames agent skills stay project-local, pinned in each project's `skills-lock.json`.
+- Remotion and HyperFrames agent skills stay project-local, recorded in each project's `skills-lock.json`.
 
 ## Licence and cost
 
-- Remotion: only when the project qualifies for its free licence (individuals, and for-profit companies of up to 3 employees). Never `@remotion/lambda` or `@remotion/cloudrun`.
+- Remotion: free only for individuals, teams of up to 3 people in total (contractors count), qualifying non-profits, or evaluation; 4 or more people need a paid Company License. Never `@remotion/lambda` or `@remotion/cloudrun`. Client-side rendering telemetry cannot be disabled, so avoid it.
 - HyperFrames: no `media-use`, no HeyGen, no ElevenLabs, no `publish`. Telemetry off (`DO_NOT_TRACK=1`, `HYPERFRAMES_NO_TELEMETRY=1`).
 - FFmpeg on the Desktop is a GPLv3 build. Use it locally; never redistribute the binary.
 - Animate (`cth9191/animate`) was evaluated and deferred. Do not use it unless the owner asks.

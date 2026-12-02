@@ -10,4 +10,4 @@ Verbatim copies of the root `LICENSE` of each upstream, taken from the pinned co
 
 `skills/frontend-design` (anthropics/skills, Apache-2.0) carries its own `LICENSE.txt` inside the folder. The TStack licence is the repository `LICENSE`.
 
-`skills add` copies only the selected skill folder, so an installed copy does not include these files. Installs are for internal use on the owner's own machines from this repository, which retains the notices. Any redistribution of an installed copy must include its matching licence file from here or from `LICENSE`.
+`skills add` copies only the selected skill folder, so each of the four MIT design skills carries a byte-identical copy of its licence as `skills/<name>/LICENSE`, and CI checks that it equals the file here. The MIT text requires the notice in all copies or substantial portions of the software, not only on redistribution. The TStack notice ships in `skills/valkhana-workflow/references/third-party-notices.md`; the TStack folders themselves are unmodified.

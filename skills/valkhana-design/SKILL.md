@@ -19,17 +19,18 @@ Router only. It picks the skill or tool, keeps one design record per project, ke
 
 ## Routing
 
-| Task | Skill or tool | Runs on |
+| Task | Skill or tool | Intended distribution |
 |---|---|---|
 | Marketing, landing or editorial page | `frontend-design` | Desktop, Main, Hub, Auxiliary |
 | Product UI, dashboards, admin, business apps | `interface-design` | Desktop, Main, Hub, Auxiliary |
 | Scroll-driven premium site | `scroll-craft` | Windows Desktop only |
 | Interaction polish, transitions, microinteractions | `emil-design-eng` | Desktop, Main, Hub |
-| "Which library for X" gap | `pick-ui-library` (explicit invocation only) | Desktop, Main, Hub |
+| Genuine library gap the project's own component system does not cover | `pick-ui-library` | Desktop, Main, Hub |
 | Web platform implementation guidance | `modern-web-guidance`, where installed | Desktop Claude Code plugin; elsewhere reference only |
 | Motion, video, 3D | [references/motion.md](references/motion.md) | Rendering on Windows Desktop only |
 | Component choices | [references/components.md](references/components.md) | Any |
 
+- Distribution above is intended. Installation is per machine (Windows Desktop and Main today); the repository cannot confirm what is installed where, so check before relying on a skill.
 - Use ONE primary design skill per task. If two apply, the more specific task row wins. `emil-design-eng` may be added as a secondary skill for interaction polish only.
 - These routed skills take precedence over any other design skills or plugins installed on a machine.
 
@@ -42,8 +43,7 @@ Each rule names what it overrides.
   - Read the project's manifest (for example `package.json`) for its framework before naming any library, and never name one whose framework does not match.
   - Never add React to a non-React project (server-rendered Frappe/Jinja, Vue, Svelte, plain HTML).
   - Never add a second primitive, toast, drawer or command library; one primary component system per project.
-  - `pick-ui-library` is for a genuine gap after that check. Its list omits shadcn/ui, Radix, React Aria and Coss UI.
-  - Where a harness ignores `disable-model-invocation`, still use it only on explicit request.
+  - `pick-ui-library` is for a genuine gap after that check. This router's rules win over its picks: its list omits shadcn/ui, Radix, React Aria and Coss UI and assumes React, so keep the project's existing component system and never apply it to a non-React project.
 - **Zero additional cost.** This overrides the `scroll-craft` steps that use kie.ai (`SKILL.md` at commit `75d81f74`, the same text as plugin `nateherk-design` 0.3.1: lines 8-9, 198-202, 318-319).
   - Never run `scripts/kie.mjs` (any subcommand) or `scripts/doctor.mjs --probe`. Plain `doctor.mjs` is fine; its "key not set" warning is expected and stays unfixed.
   - Never create a `.env` holding a kie.ai key, in the project or any parent folder; both scripts search parent folders for one.

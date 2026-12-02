@@ -1,8 +1,10 @@
 # ValKhana approved TStack skill library
 
-`skills/` holds three kinds of skill. Nine are vendored TStack skills, copied unchanged from [t3dotgg/tstack](https://github.com/t3dotgg/tstack) commit `11e37a74d0a6868c121cd0910ab2b3bd9873b92a` (MIT, in `LICENSE`). Five are vendored design skills, also unchanged and pinned to a commit: `interface-design`, `frontend-design`, `emil-design-eng`, `pick-ui-library` and `scroll-craft`, from four upstreams with their own licences (MIT texts in `third-party/`, Apache-2.0 for `frontend-design` in its own `LICENSE.txt`). The rest are ValKhana-authored: `valkhana-workflow` and `valkhana-design`, the routing skill that decides which design skill or tool applies. Project-specific ValKhana variants are separate.
+`skills/` holds three kinds of skill. Nine are vendored TStack skills, copied unchanged from [t3dotgg/tstack](https://github.com/t3dotgg/tstack) commit `11e37a74d0a6868c121cd0910ab2b3bd9873b92a` (MIT, in `LICENSE`). Five are vendored design skills, pinned to a commit and byte-identical to upstream apart from the two documented adaptations in `SOURCES.md` (a `LICENSE` file in four folders; `disable-model-invocation: true` removed from `pick-ui-library`): `interface-design`, `frontend-design`, `emil-design-eng`, `pick-ui-library` and `scroll-craft`, from four upstreams with their own licences (MIT texts in `third-party/`, Apache-2.0 for `frontend-design` in its own `LICENSE.txt`). The rest are ValKhana-authored: `valkhana-workflow` and `valkhana-design`, the routing skill that decides which design skill or tool applies. Project-specific ValKhana variants are separate.
 
 Vendored design skills are installed per machine, not everywhere. `scroll-craft` goes on the Windows Desktop only, for Codex, OpenCode and Antigravity, and it must not be given a paid-service key. Where a marketplace plugin already provides the same skill (Desktop Claude Code), the plugin is used instead. See [`SOURCES.md`](SOURCES.md) for the details.
+
+**Where this is installed (actual state):** Windows Desktop and the Main VM. Hub: not installed (no repository access yet). Auxiliary: not installed. `scroll-craft`: Windows Desktop only. Design libraries and rendering tools are project-local, never global. Free and local use only; no paid APIs. Everything Claude Code (ECC) is retired; see [`SOURCES.md`](SOURCES.md).
 
 Use Node.js 22.20 or later and existing GitHub credentials authorized for this private repository. First compare and back up existing skill directories and lock files. Install into the intended project, naming each skill and each agent:
 
@@ -13,9 +15,17 @@ npx --yes skills@1.9.0 list --json
 
 Never use `--skill '*'`. It selects every skill folder, which would put `scroll-craft` on machines outside its scope and give Claude Code a second copy of a skill its marketplace plugin already provides. On a machine where the `frontend-design` or `nateherk-design` plugin is installed, leave `-a claude-code` out for `frontend-design` and `scroll-craft`. On Windows install `scroll-craft` with `--copy`: its `scripts/workspace.mjs` exits without doing anything when run through a directory junction.
 
-`skills add` copies only the selected skill folder, so installed copies of MIT-licensed skills do not include the root `LICENSE` or the `third-party/*-LICENSE` files. Installs from this private repository are for internal use on the owner's own machines, from a repository that retains every verbatim notice. Any redistribution of an installed copy must include its matching licence file from `LICENSE` or `third-party/`.
+**Licences.** `skills add` copies only the selected skill folder, so the MIT design skills (`interface-design`, `emil-design-eng`, `pick-ui-library`, `scroll-craft`) carry their upstream `LICENSE` in their own folders, and `frontend-design` carries `LICENSE.txt`. The TStack notice ships in `skills/valkhana-workflow/references/third-party-notices.md`; the TStack folders themselves are unmodified, so always install `valkhana-workflow` alongside any TStack skill. The MIT text requires the notice in all copies or substantial portions of the software.
 
 Select only applicable agents; supported identifiers include `opencode`, `antigravity`, and `antigravity-cli`. Project scope is the default; use `-g` only when global scope is intended. The CLI normally links agent directories to a canonical installed copy; use `--copy` if links are unreliable. Do not use `--all`.
+
+**Antigravity on Windows** registers only real folders, not links, so install for it with `--copy`, using the same pinned-commit command form:
+
+```sh
+npx --yes skills@1.9.0 add Hurbur/valkhana-skills@<approved-full-commit> --skill <name> [--skill <name> ...] -a antigravity --copy -y
+```
+
+Copies are not updated in place: reinstall them on every update. Other harnesses keep the CLI's default linked install, which is updated in one place.
 
 Turn off CLI telemetry for every run by setting `DISABLE_TELEMETRY=1` (or `DO_NOT_TRACK=1`) in the environment, for example `DISABLE_TELEMETRY=1 npx --yes skills@1.9.0 ...`. When piping a script over SSH, give `npx` `< /dev/null` so it does not read the script from stdin.
 
@@ -23,7 +33,7 @@ Upstream sources, approved revisions and per-skill tree hashes are in [`SOURCES.
 
 ## Repository checks
 
-The `Validate skills repository` job in `.github/workflows/skills-ci.yml` runs on every pull request to `main` and on pushes to `main`. It verifies that each vendored skill folder still matches its approved tree hash in `SOURCES.md`, that every skill folder is either vendored or listed as ValKhana-authored, that each `SKILL.md` has valid frontmatter, that relative Markdown links in every ValKhana-authored skill listed in `SOURCES.md` resolve, and that the repository contains no obvious secrets.
+The `Validate skills repository` job in `.github/workflows/skills-ci.yml` runs on every pull request to `main` and on pushes to `main`. It verifies that each vendored skill folder still matches its approved tree hash in `SOURCES.md`, that every skill folder is either vendored or listed as ValKhana-authored, that each `SKILL.md` has valid frontmatter, that the four adapted design skills equal their recorded upstream trees apart from the documented adaptations and that their `LICENSE` equals the file in `third-party/`, that relative Markdown links in every ValKhana-authored skill listed in `SOURCES.md` resolve (and that each listed skill has a folder), and that the repository contains no obvious secrets.
 
 The vendored check has two parts. First, every row of the vendored table in `SOURCES.md` must equal the Git tree of its folder at the commit under test, every skill folder must be vendored or ValKhana-authored, no listed folder may be missing, and no name may be both. Second, on pull requests only, the table and the trees are compared with the base the PR merge commit was built on (its first parent; the PR base SHA only if the checked-out commit has a single parent). If any row was added, removed or had its hash changed, or any vendored folder differs from its base hash, the check fails and lists what changed.
 
@@ -44,7 +54,7 @@ T3 Code is not a separate skill runtime. It runs these agents, which read their 
 
 ## Checking for updates
 
-`skills check` compares against the pinned ref, so a commit-pinned install always reports "up to date". To find out whether an approved skill changed, compare its `skillFolderHash` in `~/.agents/.skill-lock.json` (global) or `skills-lock.json` (project) with its folder's tree hash on `main`:
+`skills check` compares against the pinned ref, so a commit-pinned install always reports "up to date". To find out whether an approved skill changed, compare its `skillFolderHash` in `~/.agents/.skill-lock.json` (global) with its folder's tree hash on `main` (a project `skills-lock.json` stores a SHA-256 `computedHash`, not a tree hash; there, compare the installed files with the repository at the pinned commit):
 
 ```sh
 gh api "repos/Hurbur/valkhana-skills/git/trees/main?recursive=1" --jq '.tree[] | select(.path=="skills/<name>") | .sha'

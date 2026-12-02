@@ -84,7 +84,7 @@ The orchestrator runs this through a native T3 thread, delegates with `delegate_
 
 Also vendored but outside the default workflow: `takeover`, `modernize` — use only when relevant.
 
-For UI, design-system, animation, video or 3D work, load `valkhana-design` (ValKhana-authored in this repository); it routes to the right design skill or tool.
+For UI, design-system, animation, video or 3D work, load `valkhana-design` (ValKhana-authored in this repository); it routes to the right design skill or tool. Load it first: its rules (existing component system wins, one system per project, no paid paths) hold even when a design skill such as `pick-ui-library` loads on its own.
 
 Authorized source and pin: the TStack skills are vendored in `Hurbur/valkhana-skills` from `t3dotgg/tstack`, at approved repository commit `6e8f3c71bd228fabab681c6daf923efa01532611`. `valkhana-workflow` itself is installed from the same repository at its own approved commit, which is recorded at install time.
 
@@ -137,6 +137,7 @@ The Wave 17 custom upgrade framework, Policy A, the pinned root-owned reviewer b
 | [references/development-and-pr-workflow.md](references/development-and-pr-workflow.md) | You are executing the lifecycle and need the step-to-tool/skill mapping or native T3 tool purposes. |
 | [references/repository-onboarding.md](references/repository-onboarding.md) | You are bringing a new repository into ValKhana development. |
 | [references/maintenance-and-limitations.md](references/maintenance-and-limitations.md) | You are updating T3, the Claude CLI or skills, recovering from a failed update, or checking whether a limitation is already accepted. |
+| [references/third-party-notices.md](references/third-party-notices.md) | You need the licence notice for the TStack skills distributed from this repository. |
 
 ## Final operational state
 

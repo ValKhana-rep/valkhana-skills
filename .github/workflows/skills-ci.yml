@@ -131,6 +131,66 @@ jobs:
           fi
           exit "$fail"
 
+      # The four adapted design skills may differ from upstream only by the
+      # documented adaptations in SOURCES.md ("ValKhana adaptations to
+      # vendored skills"). For each, rebuild the upstream tree from HEAD
+      # (drop LICENSE; for pick-ui-library also re-insert the removed
+      # frontmatter line at line 4) and require it to equal the recorded
+      # upstream tree. Each LICENSE must equal its third-party/ twin.
+      - name: Adapted vendored skills equal upstream apart from adaptations
+        shell: bash
+        run: |
+          set -euo pipefail
+          fail=0
+          rows=$(git show HEAD:SOURCES.md | awk '/^## /{insec=($0=="## ValKhana adaptations to vendored skills")} insec' \
+            | sed -nE 's/^\| *([A-Za-z0-9._-]+) *\|.*\| *`([0-9a-f]{40})` *\| *$/\1 \2/p')
+          if [ -z "$rows" ]; then
+            echo "FAIL: no adapted skills parsed from SOURCES.md"; exit 1
+          fi
+          names=$(awk '{print $1}' <<< "$rows" | sort | tr '\n' ' ')
+          if [ "$names" != "emil-design-eng interface-design pick-ui-library scroll-craft " ]; then
+            echo "FAIL: adapted skills must be exactly emil-design-eng, interface-design, pick-ui-library and scroll-craft; got: $names"; exit 1
+          fi
+          while read -r name upstream; do
+            [ -n "$name" ] || continue
+            if ! git rev-parse -q --verify "HEAD:skills/$name" >/dev/null 2>&1; then
+              echo "FAIL: adapted skill skills/$name is missing"; fail=1; continue
+            fi
+            case "$name" in
+              interface-design) twin=third-party/interface-design-LICENSE ;;
+              emil-design-eng|pick-ui-library) twin=third-party/emilkowalski-skills-LICENSE ;;
+              scroll-craft) twin=third-party/scroll-craft-LICENSE ;;
+              *) echo "FAIL: skills/$name has no known adaptation rule"; fail=1; continue ;;
+            esac
+            lic=$(git rev-parse -q --verify "HEAD:skills/$name/LICENSE" 2>/dev/null || echo missing)
+            tw=$(git rev-parse -q --verify "HEAD:$twin" 2>/dev/null || echo missing)
+            if [ "$lic" = "missing" ] || [ "$lic" != "$tw" ]; then
+              echo "FAIL: skills/$name/LICENSE ($lic) != $twin ($tw)"; fail=1; continue
+            fi
+            licmode=$(git ls-tree "HEAD:skills/$name" LICENSE | cut -d' ' -f1)
+            if [ "$licmode" != "100644" ]; then
+              echo "FAIL: skills/$name/LICENSE has mode $licmode, expected 100644"; fail=1; continue
+            fi
+            listing=$(git ls-tree "HEAD:skills/$name" | grep -v -P '\tLICENSE$' || true)
+            if [ "$name" = "pick-ui-library" ]; then
+              l3=$(git show "HEAD:skills/$name/SKILL.md" | sed -n '3p' | cut -c1-12)
+              if [ "$l3" != "description:" ] \
+                 || git show "HEAD:skills/$name/SKILL.md" | grep -qxF 'disable-model-invocation: true'; then
+                echo "FAIL: skills/$name/SKILL.md frontmatter is not the adapted form"; fail=1; continue
+              fi
+              blob=$(git show "HEAD:skills/$name/SKILL.md" \
+                | awk 'NR==4{print "disable-model-invocation: true"} {print}' | git hash-object -w --stdin)
+              listing=$(awk -v b="$blob" -F '\t' 'BEGIN{OFS="\t"} $2=="SKILL.md"{split($1,m," "); $1=m[1] " " m[2] " " b} {print}' <<< "$listing")
+            fi
+            rebuilt=$(git mktree <<< "$listing")
+            if [ "$rebuilt" = "$upstream" ]; then
+              echo "PASS: skills/$name rebuilds to upstream tree $upstream"
+            else
+              echo "FAIL: skills/$name rebuilds to $rebuilt, expected upstream $upstream"; fail=1
+            fi
+          done <<< "$rows"
+          exit "$fail"
+
       # Every tracked SKILL.md (any letter case) must sit at
       # skills/<name>/SKILL.md, with <name> not starting with a dot; this
       # catches nested and dot-folder skills. Every tracked skills/<name>/
@@ -281,6 +341,13 @@ jobs:
           if [ -z "$authored" ]; then
             echo "FAIL: no ValKhana-authored skills parsed from SOURCES.md"; exit 1
           fi
+          while read -r name; do
+            [ -n "$name" ] || continue
+            if [ ! -d "skills/$name" ]; then
+              echo "FAIL: ValKhana-authored skill skills/$name has no folder"; fail=1
+            fi
+          done <<< "$authored"
+          if [ "$fail" -ne 0 ]; then exit 1; fi
           while IFS= read -r -d '' file; do
             dir=$(dirname "$file")
             while IFS= read -r target; do

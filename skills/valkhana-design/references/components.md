@@ -11,8 +11,8 @@ Awareness list so agents reuse maintained libraries instead of hand-building. Pr
 | Drawers | [Vaul](https://github.com/emilkowalski/vaul) | React | MIT | README says unmaintained; in new work prefer the chosen system's drawer. |
 | Command menu | [cmdk](https://cmdk.paco.me) | React | MIT | No upstream commits since 2025-10; for new work prefer the chosen system's command or combobox. |
 | Animated numbers | [Number Flow](https://number-flow.barvian.me) | React, Vue, Svelte and a web component | MIT | The only entry here that also works outside React. |
-| AI interfaces, streaming, approvals | [Beautiful UI](https://beautifului.dev) (`slev12397/beautiful-ui`) | React and Tailwind CSS | MIT | `SidebarNav` depends on paid Central Icons; use `lucide-react`. Never set `CENTRAL_LICENSE_KEY`. |
-| Animated and interactive showpieces | [React Bits](https://reactbits.dev) | React | MIT with Commons Clause | Fine inside an application; never redistribute or resell the components as a library. Check each component's heavy dependencies. |
+| AI interfaces, streaming, approvals | [Beautiful UI](https://beautifului.dev) (`slev12397/beautiful-ui`) | React and Tailwind CSS | MIT | Never install `sidebar-nav` or run `npm install` in its repository (paid Central Icons checks a key at install); add single components via its registry; use `lucide-react` (ISC) for icons. |
+| Animated and interactive showpieces | [React Bits](https://reactbits.dev) | React | MIT with Commons Clause | Fine inside an application; never redistribute or resell the components as a library. No public template repository containing them. Check each component's heavy dependencies. |
 
 ## Rules
 
