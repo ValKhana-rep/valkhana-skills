@@ -1,13 +1,19 @@
 # ValKhana approved TStack skill library
 
-`skills/` holds nine vendored TStack skills, copied unchanged from [t3dotgg/tstack](https://github.com/t3dotgg/tstack) commit `11e37a74d0a6868c121cd0910ab2b3bd9873b92a`, plus the ValKhana-authored `valkhana-workflow` skill. The vendored skills' MIT license is in `LICENSE`. Project-specific ValKhana variants are separate.
+`skills/` holds three kinds of skill. Nine are vendored TStack skills, copied unchanged from [t3dotgg/tstack](https://github.com/t3dotgg/tstack) commit `11e37a74d0a6868c121cd0910ab2b3bd9873b92a` (MIT, in `LICENSE`). Five are vendored design skills, also unchanged and pinned to a commit: `interface-design`, `frontend-design`, `emil-design-eng`, `pick-ui-library` and `scroll-craft`, from four upstreams with their own licences (MIT texts in `third-party/`, Apache-2.0 for `frontend-design` in its own `LICENSE.txt`). The rest are ValKhana-authored, currently `valkhana-workflow`. Project-specific ValKhana variants are separate.
 
-Use Node.js 22.20 or later and existing GitHub credentials authorized for this private repository. First compare and back up existing skill directories and lock files. Install into the intended project:
+Vendored design skills are installed per machine, not everywhere. `scroll-craft` goes on the Windows Desktop only, for Codex, OpenCode and Antigravity, and it must not be given a paid-service key. Where a marketplace plugin already provides the same skill (Desktop Claude Code), the plugin is used instead. See [`SOURCES.md`](SOURCES.md) for the details.
+
+Use Node.js 22.20 or later and existing GitHub credentials authorized for this private repository. First compare and back up existing skill directories and lock files. Install into the intended project, naming each skill and each agent:
 
 ```sh
-npx --yes skills@1.9.0 add Hurbur/valkhana-skills@<approved-full-commit> --skill '*' -a codex -a claude-code -y
+npx --yes skills@1.9.0 add Hurbur/valkhana-skills@<approved-full-commit> --skill <name> [--skill <name> ...] -a <agent> [-a <agent> ...] -y
 npx --yes skills@1.9.0 list --json
 ```
+
+Never use `--skill '*'`. It selects every skill folder, which would put `scroll-craft` on machines outside its scope and give Claude Code a second copy of a skill its marketplace plugin already provides. On a machine where the `frontend-design` or `nateherk-design` plugin is installed, leave `-a claude-code` out for `frontend-design` and `scroll-craft`. On Windows install `scroll-craft` with `--copy`: its `scripts/workspace.mjs` exits without doing anything when run through a directory junction.
+
+`skills add` copies only the selected skill folder, so installed copies of MIT-licensed skills do not include the root `LICENSE` or the `third-party/*-LICENSE` files. Installs from this private repository are for internal use on the owner's own machines, from a repository that retains every verbatim notice. Any redistribution of an installed copy must include its matching licence file from `LICENSE` or `third-party/`.
 
 Select only applicable agents; supported identifiers include `opencode`, `antigravity`, and `antigravity-cli`. Project scope is the default; use `-g` only when global scope is intended. The CLI normally links agent directories to a canonical installed copy; use `--copy` if links are unreliable. Do not use `--all`.
 

@@ -1,6 +1,6 @@
 # Approved skill sources
 
-Each entry is a reviewed, unmodified upstream skill folder. The **tree hash** is the Git tree SHA of the folder, which the Skills CLI also records as `skillFolderHash` in its lock file. If the two match, the installed copy is the approved one.
+Each vendored entry is a reviewed, unmodified upstream skill folder, pinned to an approved upstream commit. The **tree hash** is the Git tree SHA of the folder, which the Skills CLI also records as `skillFolderHash` in its lock file. If the two match, the installed copy is the approved one.
 
 ## t3dotgg/tstack
 
@@ -21,6 +21,54 @@ Each entry is a reviewed, unmodified upstream skill folder. The **tree hash** is
 | sol-loop | `9d2b1c1b00bf54e1b4e6e6243aec6d39037ce624` | |
 | takeover | `54cfa8d25b9a356cc826daa964979e8cdce377ad` | |
 
+## Dammyjay93/interface-design
+
+- Upstream: https://github.com/Dammyjay93/interface-design
+- Licence: MIT, Copyright (c) 2026 Damola Akinleye. The full text is in `third-party/interface-design-LICENSE`.
+- Approved upstream commit: `2f9be3206855bcb2d1d0af262c8bae25cba6658d` (2026-06-20, "Refresh plugin tags to match new focus")
+- Upstream folder: `.claude/skills/interface-design`
+
+| Skill | Tree hash (`skillFolderHash`) | Extra files |
+|---|---|---|
+| interface-design | `60daa768b428f42a2346c757ed9049602f5cbaa0` | `agents/openai.yaml` |
+
+## anthropics/skills
+
+- Upstream: https://github.com/anthropics/skills
+- Licence: Apache-2.0. The licence text ships inside the skill folder as `skills/frontend-design/LICENSE.txt`, unmodified. The upstream repository root has no licence file; its root `THIRD_PARTY_NOTICES.md` lists components of other skills in that repository (not `frontend-design`) and is not reproduced here.
+- Approved upstream commit: `6e83444ffacecd38b93d1be8381967de84a427f6` (2026-12-01, "Update claude-api skill: Claude Fable 5.2, API version 2026-10-21, and new guides (#2327)"). It was the upstream HEAD when pinned, and its folder tree equals the tree below.
+- Upstream folder: `skills/frontend-design`
+- Plugin equivalence: the `frontend-design` 1.1.1 marketplace plugin ships a skill folder with the same tree (`d79e2a5bb4df4a386c2adcdd9ab8709bba28c3f6`). On a machine where that plugin is installed (Desktop Claude Code), the vendored copy is not installed for Claude Code, to avoid a duplicate skill.
+
+| Skill | Tree hash (`skillFolderHash`) | Extra files |
+|---|---|---|
+| frontend-design | `d79e2a5bb4df4a386c2adcdd9ab8709bba28c3f6` | `LICENSE.txt` |
+
+## emilkowalski/skills
+
+- Upstream: https://github.com/emilkowalski/skills
+- Licence: MIT, Copyright (c) 2026 Emil Kowalski. The full text is in `third-party/emilkowalski-skills-LICENSE`.
+- Approved upstream commit: `cdc447ac47ade70daa931b5134a56f9ba0b26e95` (2026-11-29, "Package skills as a Claude Code plugin (#56)")
+- Upstream folders: `skills/emil-design-eng`, `skills/pick-ui-library`
+
+| Skill | Tree hash (`skillFolderHash`) | Extra files |
+|---|---|---|
+| emil-design-eng | `8086a08e5ebde316c4b9226764f1f2196e1869fa` | |
+| pick-ui-library | `334d4ea8c0e85462389925d88ffd513b8de7ae62` | |
+
+## nateherkai/scroll-craft
+
+- Upstream: https://github.com/nateherkai/scroll-craft
+- Licence: MIT, Copyright (c) 2026 Nate Herk. The full text is in `third-party/scroll-craft-LICENSE`.
+- Approved upstream commit: `75d81f74e83692add18cd7a8a8e078b8a887a579` (2026-09-30, "Security and Windows fixes, engine teardown (0.3.1)")
+- Upstream folder: `plugins/nateherk-design/skills/scroll-craft`
+- Paid service path: the skill ships `scripts/kie.mjs`, a client for the paid kie.ai service. It exits before any network call when no `KIE_AI_API_KEY` is present. It looks for the key in the environment, then in the nearest `.env` in the working directory or up to seven parent directories, so a key in a home-directory `.env` would be found. With a key it contacts `api.kie.ai` and uploads local reference images to `kieai.redpandaai.co`; `scripts/doctor.mjs --probe` calls it when a key is found. ValKhana keeps that path disabled: no key is provisioned on any machine, and the `valkhana-design` routing skill (added separately) forbids it.
+- Distribution: Windows Desktop only, for Codex, OpenCode and Antigravity. Desktop Claude Code keeps the marketplace plugin `nateherk-design` 0.3.1, whose skill folder tree equals the vendored tree at the time of pinning. The plugin cache on Windows has CRLF line endings, so its raw files hash differently; with line endings normalized to LF the tree is identical.
+
+| Skill | Tree hash (`skillFolderHash`) | Extra files |
+|---|---|---|
+| scroll-craft | `1093fb06f2978f2e366a25945a27d0220e377735` | `CHANGELOG.md`, `engine/` (CSS, JS), `references/` (Markdown, HTML), `scripts/` (Node `.mjs`, `encode.sh`), `templates/FINGERPRINTS.md` |
+
 ## ValKhana-authored
 
 These skills are written in this repository. They are not vendored and have no upstream. The repository CI reads this list.
@@ -31,6 +79,15 @@ These skills are written in this repository. They are not vendored and have no u
 
 These are deliberately not in this repository:
 
-- **Plugin-managed:** Modern Web Guidance, Anthropic Frontend Design, Scroll Craft and the other Claude Code marketplace plugins. Their own marketplaces keep them updated.
-- **Project-local and library-bound:** the Remotion and HyperFrames agent skills, which are pinned per project in each project's `skills-lock.json`.
+- **Plugin-managed:** Modern Web Guidance and the Playwright plugin. Modern Web Guidance is reference only outside Claude Code: the skill runs `npx modern-web-guidance@latest` at run time, which a pinned repository cannot vouch for.
+- **Project-local:** the Remotion and HyperFrames agent skills, which are pinned per project in each project's `skills-lock.json`.
 - **Libraries, not skills:** Three.js and React Three Fiber.
+
+## Evaluated and not adopted
+
+- **Animate** (`cth9191/animate` @ `7e5eb56feb2dd573f890e1b7b34748af43d58263`, MIT): deferred until a project needs storyboard-first illustrated canvas explainers that HyperFrames or Remotion cannot serve.
+- **Awesome DESIGN.md** (`VoltAgent/awesome-design-md` @ `fcc70284932276d085f01ef9f83edde90b1258cb`, MIT): reference only.
+- **Remaining `emilkowalski/skills`** (same commit as above):
+  - Deferred, installed per project only when needed: `review-animations`, `gestures`, `animation-performance`, `animate`, `choreograph`, `apple-design`, `animation-vocabulary`, `mobile-native`, `break-ui`, `find-animation-opportunities`, `remove-animations`, `prototype`.
+  - Project-local or reference only: `ask-sonner`.
+  - Rejected: `improve-animations`, `learn-taste`, `animate-expo`, `write-swift`, `ask-emil`.
