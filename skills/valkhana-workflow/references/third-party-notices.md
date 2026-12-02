@@ -1,7 +1,7 @@
 # Third-party notices
 
-The TStack skills (file-pr, babysit-pr, full-stop, full-send, sol-loop, council, leaving-pr-comments, takeover, modernize) are distributed from this repository and installed alongside this skill. They are unmodified copies of t3dotgg/tstack at commit 11e37a74d0a6868c121cd0910ab2b3bd9873b92a.
-This notice covers those skills. The licence text below is the repository root `LICENSE`, identical to the upstream `LICENSE`.
+The TStack skills (file-pr, babysit-pr, full-stop, full-send, sol-loop, council, leaving-pr-comments, takeover, modernize) are distributed from this repository. Their content is an unmodified copy of t3dotgg/tstack at commit 11e37a74d0a6868c121cd0910ab2b3bd9873b92a. Each TStack skill folder also carries this same notice as its own `LICENSE` file, so it accompanies a copy of any one skill; this file remains the notice for readers of the workflow skill.
+This notice covers those skills only, not ValKhana-authored skills (see `OWNERSHIP.md`). The licence text below is the repository root `LICENSE`, identical to the upstream `LICENSE`.
 
 ```text
 MIT License

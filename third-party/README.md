@@ -8,6 +8,6 @@ Verbatim copies of the root `LICENSE` of each upstream, taken from the pinned co
 | `emilkowalski-skills-LICENSE` | `skills/emil-design-eng`, `skills/pick-ui-library` | https://github.com/emilkowalski/skills | `cdc447ac47ade70daa931b5134a56f9ba0b26e95` |
 | `scroll-craft-LICENSE` | `skills/scroll-craft` | https://github.com/nateherkai/scroll-craft | `75d81f74e83692add18cd7a8a8e078b8a887a579` |
 
-`skills/frontend-design` (anthropics/skills, Apache-2.0) carries its own `LICENSE.txt` inside the folder. The TStack licence is the repository `LICENSE`.
+`skills/frontend-design` (anthropics/skills, Apache-2.0) carries its own `LICENSE.txt` inside the folder. The TStack licence is the repository `LICENSE`, and each TStack skill folder carries a byte-identical copy as `skills/<name>/LICENSE`.
 
-`skills add` copies only the selected skill folder, so each of the four MIT design skills carries a byte-identical copy of its licence as `skills/<name>/LICENSE`, and CI checks that it equals the file here. The MIT text requires the notice in all copies or substantial portions of the software, not only on redistribution. The TStack notice ships in `skills/valkhana-workflow/references/third-party-notices.md`; the TStack folders themselves are unmodified.
+`skills add` copies only the selected skill folder, so each of the four MIT design skills carries a byte-identical copy of its licence as `skills/<name>/LICENSE`, and CI checks that it equals the file here. The MIT text requires the notice in all copies or substantial portions of the software, not only on redistribution. The TStack folders carry their notice the same way (root `LICENSE` copy), and CI checks it.
