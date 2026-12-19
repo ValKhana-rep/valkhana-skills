@@ -28,17 +28,17 @@ Native first (T3 Code, harness, GitHub), then configuration of what exists, then
 | Implementation, fixes (rounds 1-5), research, docs | Claude Haiku 5.5 (`claudeAgent` / `claude-haiku-5-5`) |
 | Fix rounds 6 and later, diagnosis | Claude Sonnet 5.5 (`claudeAgent` / `claude-sonnet-5-5`) |
 | Claude Fable | Not for swarm work |
-| Codex (Sol, Astra) and Antigravity (Gemini) | Out until 2026-12-23, then feedback only |
+| Codex (Sol, Astra) and Antigravity (Gemini Hydrogen) | Out; feedback only when the owner confirms they are back (planned 12-23, pending owner confirmation) |
 
 Builds use the orchestrator's own model family (Claude). Other families never sit in the build loop. Details, council seats and the out-of-service table: [models-and-council.md](references/models-and-council.md).
 
 ## Lifecycle
 
 1. Confirm the objective, constraints and acceptance criteria; inspect existing functionality first.
-2. Plan proportionately. Swarm only planned, independent, PR-sized tasks; never debugging, design or infrastructure.
+2. Plan proportionately. Swarm only planned, independent, PR-sized tasks; never debugging, design or infrastructure. A PR is about 400 changed lines (excluding generated files and lockfiles) with one acceptance criterion ([development-and-pr-workflow.md](references/development-and-pr-workflow.md#pr-size-and-briefs)).
 3. Implement in isolated worktrees. Run pre-PR checks on the Main VM.
 4. Open the PR with `file-pr`. For changes that deploy to the Hub, Preview then Demo is mandatory; repos with nothing to deploy skip it.
-5. Get one exact-head Opus review; fix blocking findings; re-review every new head.
+5. Once the fast `root-checks` job (or the repo's equivalent) has passed on that head, get one exact-head Opus review; fix blocking findings; re-review every new head.
 6. Merge only through the merge gate. Watch CI with `babysit-pr`, then settle the thread.
 7. Reviews are event-driven (PR opened or updated, milestone, real decision), never timer-driven: no fixed six-hour council, no twelve-hour audit.
 
@@ -46,7 +46,7 @@ Step detail, validation, Preview and Demo, workflow rules and thread hygiene: [d
 
 ## Swarms and capacity
 
-- At most 2 swarms at once. The owner's one-swarm rule holds until lifted. Haiku-heavy; never Fable.
+- 1 swarm at a time (2 only after the owner lifts the rule). Haiku-heavy; never Fable.
 - Throughput comes from the merge lane, not more swarms. Keep opened:finished near 1:1; when PRs pile up, stop spawning and clear the lane.
 
 Evidence and the weekly metrics: [models-and-council.md](references/models-and-council.md) and [maintenance-and-limitations.md](references/maintenance-and-limitations.md).
@@ -58,6 +58,8 @@ Evidence and the weekly metrics: [models-and-council.md](references/models-and-c
 - Never `--admin` by default. Batch admin merges need the owner's explicit approval of that batch.
 - Repository policy decides `full-stop` (owner merges) or `full-send`. Absent or ambiguous policy means `full-stop`.
 - External models give feedback only, after the work is done. They never block a merge.
+- Record each verdict as one PR comment: `PASS|FAIL <sha> round N — <one-line reason>`.
+- Merge-queue repos: BEHIND is never a reason to rebase; rebase only on DIRTY/conflict. This overrides the vendored babysit-pr, full-send and full-stop instructions.
 
 Mechanics, the merge lane and the PR sweep: [review-and-merge.md](references/review-and-merge.md).
 

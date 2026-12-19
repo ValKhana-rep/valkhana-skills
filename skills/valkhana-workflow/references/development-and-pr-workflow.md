@@ -19,11 +19,11 @@ The orchestrator (Claude Opus 5.5) works in one native T3 thread per workstream.
 | 5 | Plan proportionately | Orchestrator; `council` only for real decisions |
 | 6 | Delegate implementation | `orchestrator_capabilities` once per thread, then `delegate_task` at medium effort (Haiku; Sonnet from fix round 6) |
 | 7 | Diagnosis | Sonnet; never swarm debugging |
-| 8 | Parallel work | `delegate_task` with `isolation:"worktree"`; at most two swarms |
+| 8 | Parallel work | `delegate_task` with `isolation:"worktree"`; 1 swarm at a time (2 only after the owner lifts the rule) |
 | 9 | Pre-PR checks | Main VM `~/prepr/prepr-check.sh <repo> [base]`; see Validation below |
 | 10 | Open the PR | `file-pr`; `pull_request_create`; `link_pull_request` |
 | 11 | Preview, then Demo | See Preview and Demo below |
-| 12 | Exact-head Opus review | One `delegate_task` review; `pull_request_read` with `include: ["diff"]` pinned to the head |
+| 12 | Exact-head Opus review | Start only after the fast `root-checks` job (or the repo's equivalent) has passed on that head. One `delegate_task` review; `pull_request_read` with `include: ["diff"]` pinned to the head. Brief rules: [review-and-merge.md](review-and-merge.md#reviewer-brief) |
 | 13 | Resolve findings | Implementer fixes; `pull_request_respond` or `leaving-pr-comments` for threads |
 | 14 | Re-review every new head | Prior verdicts are STALE |
 | 15 | Verify required CI | `pull_request_read` with `include: ["checks"]`; `ci_logs`; `ci_rerun`; `babysit-pr` |
@@ -36,12 +36,18 @@ Load each skill through the harness before using it. Never modify or re-create a
 
 | Skill | Use |
 |---|---|
-| `file-pr`, `babysit-pr`, `leaving-pr-comments` | Open a PR, watch it, post feedback |
-| `full-stop`, `full-send` | Merge policy (see the merge gate) |
+| `file-pr`, `babysit-pr`, `leaving-pr-comments` | Open a PR, watch it, post feedback. BEHIND override: on merge-queue repos BEHIND is never a reason to rebase (see [review-and-merge.md](review-and-merge.md#merge-mechanics)) |
+| `full-stop`, `full-send` | Merge policy (see the merge gate). The same BEHIND override applies |
 | `council` | Real decisions and milestones only |
 | `sol-loop` | Not used in builds. While other families are feedback-only, Sol output is feedback after the work is done, never inside the build loop |
 | `catch-up` | Stale thread: DROP or CONTINUE |
-| `takeover`, `modernize` | Situational; load only when relevant |
+| `modernize` | Situational; load only when relevant |
+
+## PR size and briefs
+
+- About 400 changed lines per PR, excluding generated files and lockfiles. Split larger work into PR-sized tasks.
+- One acceptance criterion per PR.
+- The implementation brief carries its acceptance criteria and any accepted limitations (`L-n`) from the workstream's `POLISH-BACKLOG.md`.
 
 ## Validation
 

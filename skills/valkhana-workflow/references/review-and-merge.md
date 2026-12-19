@@ -19,7 +19,7 @@ Rules:
 
 - A missing review never counts as PASS.
 - A PASS never carries to a newer head. Every new commit needs a fresh review.
-- Record the verdict as a PR comment or thread output that names the head SHA. GitHub does not enforce AI approvals.
+- Record each verdict as ONE PR comment: `PASS|FAIL <sha> round N — <one-line reason>`. Follow the leaving-pr-comments style: no secrets, IPs, hostnames or private paths. GitHub does not enforce AI approvals, so this comment is the record.
 - The implementing model never reviews its own change. A reviewer works from the diff, not from another reviewer's findings.
 
 Evidence for the rules: 1 of 31 Opus PR reviews approved on the first round. The target is at least 1 in 3.
@@ -28,13 +28,13 @@ Evidence for the rules: 1 of 31 Opus PR reviews approved on the first round. The
 
 A PR is merge-ready only when all of these hold on the same head SHA:
 
-1. One Opus review returns PASS on that head (the Claude-only rule, in force until external models return).
+1. One Opus review returns PASS on that head (the Claude-only rule, in force until the owner confirms external models are back).
 2. Required CI is green. CI checks run on GitHub; no laptop check counts.
 3. For a change that deploys to the Hub, Preview and Demo evidence is attached for the same head (see [development-and-pr-workflow.md](development-and-pr-workflow.md)). Repositories with nothing to deploy, such as this skills repository, skip this item.
 4. No blocking finding is open, and no owner decision is open.
 5. The repository's merge policy is satisfied: `full-stop` (owner merges) unless the repository's AGENTS.md or CLAUDE.md authorizes `full-send` within stated conditions.
 
-Once Codex and Antigravity return on 2026-12-23, the Opus review stays the gate. External models add feedback only, after the work is done.
+When the owner confirms Codex and Antigravity are back (planned 12-23, pending owner confirmation), the Opus review stays the gate. External models add feedback only, after the work is done.
 
 If any gate cannot be met, stop and report. Do not substitute a reviewer.
 
@@ -42,6 +42,14 @@ If any gate cannot be met, stop and report. Do not substitute a reviewer.
 
 - Reviews run on events: a PR opened or updated, a milestone, or a real decision that needs a second view.
 - Never on a timer. No fixed six-hour council and no twelve-hour role-based audit.
+- Start the exact-head Opus review only once the fast `root-checks` job (or the repo's equivalent fast job) has passed on that head. Do not start it before.
+
+## Reviewer brief
+
+- Round 1 lists ALL findings at once, so the implementer fixes them in one round.
+- Round 2 and later are delta reviews. The reviewer gets the prior findings plus the interdiff from the last reviewed SHA (`git diff <lastReviewedSha> <head>`). The verdict is still exact-head: it covers the new head.
+- A new blocker must name the requirement it breaks, the scenario, and the impact. A blocker without all three is not blocking.
+- Deferred and polish items (`P-n` in POLISH-BACKLOG, and `L-n` limitations) are passed into the brief. The reviewer does not re-raise them.
 
 ## Merge mechanics
 
@@ -55,6 +63,7 @@ If any gate cannot be met, stop and report. Do not substitute a reviewer.
   ```
 
 - A PR that is BEHIND the base branch can be queued without a rebase. The queue builds and tests it on top of the current base and the entries ahead of it, and merges only if `ci` passes there. Do not rebase just to clear BEHIND.
+- BEHIND override: on merge-queue repos BEHIND is never a reason to rebase; rebase only on DIRTY/conflict. This overrides the vendored babysit-pr, full-send and full-stop instructions. Do not edit those vendored skills.
 - Auto-generate CI test lists. Do not keep a shared hand-edited list file.
 - Run merge trains on purpose, before a queue builds, not as a standing habit.
 - `full-stop`: the owner merges, for example `gh pr merge --match-head-commit <reviewedSha>`.
@@ -95,9 +104,10 @@ Rate **win** (H, M or L) and **risk** (L, M or H) separately. Low risk means you
 The PR sweep is a section of this reference, not a separate skill or bot.
 
 - Ranks open PRs by win and by risk, separately, and lists what each PR with risk above low needs.
-- Auto-merges only PRs where the panel is unanimous low-risk and the PR already meets the merge gate.
-- Panel: Opus only while the rule is Claude-only. From 2026-12-23: Opus plus Sol plus Gemini.
-- Runs 2-3 times a week, and whenever the queue changes. Rotate sweeps by what changed, not by a fixed timer.
+- Never merges. Full Send already merges PRs that pass the gate; the sweep is feedback only.
+- Sweeps only stalled PRs, open more than 4 hours.
+- Runs only while external models are active (after the owner confirms they are back). Panel then: Opus plus Sol plus Hydrogen. There are no sweeps during the Claude-only period.
+- Rotate sweeps by what changed, not by a fixed timer.
 
 Output table:
 
