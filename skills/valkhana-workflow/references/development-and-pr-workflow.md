@@ -39,7 +39,7 @@ Load each skill through the harness before using it. Never modify or re-create a
 | `file-pr`, `babysit-pr`, `leaving-pr-comments` | Open a PR, watch it, post feedback |
 | `full-stop`, `full-send` | Merge policy (see the merge gate) |
 | `council` | Real decisions and milestones only |
-| `sol-loop` | Bounded independent review loop, when Sol is in service |
+| `sol-loop` | Not used in builds. While other families are feedback-only, Sol output is feedback after the work is done, never inside the build loop |
 | `catch-up` | Stale thread: DROP or CONTINUE |
 | `takeover`, `modernize` | Situational; load only when relevant |
 
@@ -47,11 +47,11 @@ Load each skill through the harness before using it. Never modify or re-create a
 
 - Pre-PR checks run on the Main VM with `~/prepr/prepr-check.sh <repo> [base]`. It runs ruff format and check, gitleaks over the branch range, and the root unit tests on a single worker. Two agents at most on Main.
 - The laptop runs none of these. Builds and tests run on GitHub CI, which is public and unlimited.
-- Attach Hub Preview evidence where the change has a visible or deployed effect, under a heading named "Validation" in the PR body.
+- Changes that deploy to the Hub attach Preview and Demo evidence under a heading named "Validation" in the PR body (see below).
 
 ## Preview and Demo
 
-Preview, then Demo, is mandatory for every change. Record both results under the PR's "Validation" heading, with the head SHA each one ran on. A Preview result on an older head does not count for Demo.
+Scope: mandatory for any change that deploys to the Hub (Preview first, then Demo). Not applicable to repositories with nothing to deploy, such as this skills repository. Record both results under the PR's "Validation" heading, with the head SHA each one ran on. A Preview result on an older head does not count for Demo.
 
 ## Workflow rules
 
@@ -72,7 +72,8 @@ Preview, then Demo, is mandatory for every change. Record both results under the
 - The Opus reviewer works from the diff and the exact head SHA, not from other findings.
 - The implementing model never reviews its own change.
 - Any new commit voids the prior verdict.
-- A reviewer that is unavailable keeps the PR not-ready. Stop and report.
+- Only the Opus gate review can block a merge. External feedback never blocks. If the Opus review cannot be completed, see the merge gate in [review-and-merge.md](review-and-merge.md).
+- Reviews are event-driven: a PR opened or updated, a milestone, or a real decision. Never on a timer.
 
 ## Native T3 tools
 

@@ -28,6 +28,7 @@ Recorded facts from earlier sessions are claims to verify, not results to trust.
 
 ## 3A. DROP: close, notify, clean up, settle
 
+0. **Owner's threads first:** if the thread is the owner's, show the owner the proposed-action list (section 6) and wait for the go-ahead before closing anything.
 1. **Close** this thread's open PRs and issues that we opened, each with a one-line reason. If the work went into someone else's open PR, leave the shared issue open for that PR to close.
 2. **Notify** only where the thread's PR was closed in favour of a different open PR: a short comment on that PR linking ours.
 3. **Clean up** by recorded handle only: task ID, PID (after checking its command line), or database or branch name you created. Never clean up by port, process name or pattern. Leave shared data, unrecorded items and uncommitted user files alone, and list them. Call `unwatch_pull_request` if the thread is watching a PR.
@@ -36,7 +37,7 @@ Recorded facts from earlier sessions are claims to verify, not results to trust.
 ## 3B. CONTINUE: rebase and summarize
 
 1. **Check for conceptual drift.** Look at base-branch changes since divergence for changed APIs, invariants, or moved or deleted paths. A clean rebase does not prove the code still fits. If the goal holds but the code no longer fits, stop before pushing and name the smallest credible rewrite.
-2. **Rebase** onto the freshly fetched base in a disposable worktree if the active one has the user's uncommitted edits. Check intent with `git range-diff`, run the focused checks for the touched area, and push with `--force-with-lease` against the pre-rebase SHA. With no PR yet, rebase only the clean local branch and leave dirty edits untouched. Checks run on GitHub CI, not on the laptop.
+2. **Rebase** onto the freshly fetched base in a disposable worktree if the active one has the user's uncommitted edits. Check intent with `git range-diff`, then push with `--force-with-lease` against the pre-rebase SHA. Checks happen by pushing and letting GitHub CI run. Never run lint, tests or builds on the laptop. With no PR yet, rebase only the clean local branch and leave dirty edits untouched.
 3. **Reply** in the ketchup format (section 5).
 
 ## 4. Worktree cleanup checks
@@ -49,13 +50,13 @@ Before removing any worktree, check all of these:
 
 ## 5. Ketchup reply
 
-The reply to the user is under 100 words. Give each action item about 30 words, in plain words:
+The reply is a plain-English summary the user can read in 15 seconds: under 100 words, about 30 words per action item, no commit logs and no diff play-by-play. Include:
 
+- **What this is:** one sentence on the work and why it still matters.
+- **Where it is:** the PR or issue link, and the CI and review state (green, red, pending, or none).
 - **What changed:** one sentence.
 - **What waits on the user:** one or two bullets, or "nothing".
 - **Next step:** one concrete action, recommendation first.
-
-No commit logs, no diff play-by-play.
 
 ## 6. Owner's threads
 

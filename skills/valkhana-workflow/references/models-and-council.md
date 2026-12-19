@@ -60,6 +60,7 @@ Council is for real decisions and milestones, not routine work. It never substit
 - No fixed-interval council (no six-hourly council).
 - Seats while Claude-only: Claude Opus 5.5 (`claudeAgent` / `claude-opus-5-5`) for the Anthropic perspective, and Claude Sonnet 5.5 (`claudeAgent` / `claude-sonnet-5-5`) for requirements alignment, feasibility and maintainability.
 - Gemini Neon and GPT Astra seats return on 2026-12-23 as feedback seats.
+- ValKhana runs the council at medium effort. This overrides the vendored `council` skill, which asks for high reasoning effort.
 - Load the bare `council` skill through the harness. Do not use a plugin variant.
 - A model must not sit on a council that judges work it implemented. Report the conflict and ask the owner.
 

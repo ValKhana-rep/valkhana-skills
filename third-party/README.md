@@ -7,6 +7,7 @@ Verbatim copies of the root `LICENSE` of each upstream, taken from the pinned co
 | `interface-design-LICENSE` | `skills/interface-design` | https://github.com/Dammyjay93/interface-design | `2f9be3206855bcb2d1d0af262c8bae25cba6658d` |
 | `emilkowalski-skills-LICENSE` | `skills/emil-design-eng`, `skills/pick-ui-library` | https://github.com/emilkowalski/skills | `cdc447ac47ade70daa931b5134a56f9ba0b26e95` |
 | `scroll-craft-LICENSE` | `skills/scroll-craft` | https://github.com/nateherkai/scroll-craft | `75d81f74e83692add18cd7a8a8e078b8a887a579` |
+| `pstack-LICENSE` | Not copied into any skill folder. Credits three ideas rewritten in `skills/catch-up` (see `SOURCES.md`, "PStack") | https://github.com/cursor/plugins (`harness/pstack`) | `37a77f767cd0a409a746e00bff005f6a9166d218` |
 
 `skills/frontend-design` (anthropics/skills, Apache-2.0) carries its own `LICENSE.txt` inside the folder. The TStack licence is the repository `LICENSE`, and each TStack skill folder carries a byte-identical copy as `skills/<name>/LICENSE`.
 

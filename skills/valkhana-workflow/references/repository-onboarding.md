@@ -32,7 +32,7 @@ Repository instructions must stand alone for repository-specific requirements (n
 ## Optional
 
 - Daily PR reconciliation report workflow.
-- A repository-specific durable review workflow — only when genuinely needed (see [architecture.md](architecture.md#production-pr-system-vs-pilot-v6)).
+- A repository-specific durable review workflow — only when genuinely needed (see [architecture.md](architecture.md#production-pr-system-and-pilot-v6)).
 - A local Windows Desktop checkout.
 
 ## AGENTS.md template

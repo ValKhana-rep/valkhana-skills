@@ -30,13 +30,18 @@ A PR is merge-ready only when all of these hold on the same head SHA:
 
 1. One Opus review returns PASS on that head (the Claude-only rule, in force until external models return).
 2. Required CI is green. CI checks run on GitHub; no laptop check counts.
-3. Preview and Demo evidence is attached where the change needs it (see [development-and-pr-workflow.md](development-and-pr-workflow.md)).
+3. For a change that deploys to the Hub, Preview and Demo evidence is attached for the same head (see [development-and-pr-workflow.md](development-and-pr-workflow.md)). Repositories with nothing to deploy, such as this skills repository, skip this item.
 4. No blocking finding is open, and no owner decision is open.
 5. The repository's merge policy is satisfied: `full-stop` (owner merges) unless the repository's AGENTS.md or CLAUDE.md authorizes `full-send` within stated conditions.
 
 Once Codex and Antigravity return on 2026-12-23, the Opus review stays the gate. External models add feedback only, after the work is done.
 
 If any gate cannot be met, stop and report. Do not substitute a reviewer.
+
+## Review triggers
+
+- Reviews run on events: a PR opened or updated, a milestone, or a real decision that needs a second view.
+- Never on a timer. No fixed six-hour council and no twelve-hour role-based audit.
 
 ## Merge mechanics
 

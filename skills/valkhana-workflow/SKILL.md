@@ -36,10 +36,11 @@ Builds use the orchestrator's own model family (Claude). Other families never si
 
 1. Confirm the objective, constraints and acceptance criteria; inspect existing functionality first.
 2. Plan proportionately. Swarm only planned, independent, PR-sized tasks; never debugging, design or infrastructure.
-3. Implement in isolated worktrees. Run pre-PR checks on the Main VM; attach Hub Preview evidence under a "Validation" heading.
-4. Open the PR with `file-pr`. Preview, then Demo, is mandatory.
+3. Implement in isolated worktrees. Run pre-PR checks on the Main VM.
+4. Open the PR with `file-pr`. For changes that deploy to the Hub, Preview then Demo is mandatory; repos with nothing to deploy skip it.
 5. Get one exact-head Opus review; fix blocking findings; re-review every new head.
 6. Merge only through the merge gate. Watch CI with `babysit-pr`, then settle the thread.
+7. Reviews are event-driven (PR opened or updated, milestone, real decision), never timer-driven: no fixed six-hour council, no twelve-hour audit.
 
 Step detail, validation, Preview and Demo, workflow rules and thread hygiene: [development-and-pr-workflow.md](references/development-and-pr-workflow.md).
 
