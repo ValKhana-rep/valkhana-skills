@@ -105,7 +105,7 @@ Traceability: upstream repository, then pinned commit, then upstream tree (this 
 
 ## ValKhana-authored
 
-These skills are written in this repository. They are not vendored and have no upstream. The repository CI reads this list. They are private and proprietary: © 2026 the ValKhana repository owner (GitHub: Hurbur), all rights reserved, for use on the owner's own machines and projects only. No open-source licence is granted, and the root `LICENSE` (MIT, Theo Browne) applies to the vendored TStack content only, not to these skills. Each carries an `OWNERSHIP.md` notice that travels with installed copies. They reference third-party skills by name only; those stay under their own licences.
+These skills are written in this repository. They are not vendored and have no upstream. The repository CI reads this list. They are proprietary (the repository is publicly visible, but no licence is granted): © 2026 the ValKhana repository owner (GitHub: Hurbur), all rights reserved, for use on the owner's own machines and projects only. No open-source licence is granted, and the root `LICENSE` (MIT, Theo Browne) applies to the vendored TStack content only, not to these skills. Each carries an `OWNERSHIP.md` notice that travels with installed copies. They reference third-party skills by name only; those stay under their own licences.
 
 - `valkhana-workflow` — ValKhana coordination and policy layer; baseline 2026-11-28. Refers to the TStack skills above by name only and copies none of their procedures.
 - `valkhana-design` — ValKhana design routing skill; chooses the design skill or tool, keeps one design record per project, keeps paid paths off. Refers to the vendored design skills by name only and copies none of their procedures.

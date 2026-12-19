@@ -1,16 +1,16 @@
 # ValKhana skills: approved workflow and design skill library
 
-`skills/` holds four kinds of skill. Nine are vendored TStack skills, copied from [t3dotgg/tstack](https://github.com/t3dotgg/tstack) commit `b4260d887cf22bd26617cdf86847138577d46414`, unchanged apart from an added `LICENSE` notice file in each folder (MIT, the root `LICENSE`, which applies to this vendored content only). Five are vendored design skills, pinned to a commit and byte-identical to upstream apart from the two documented adaptations in `SOURCES.md` (a `LICENSE` file in four folders; `disable-model-invocation: true` removed from `pick-ui-library`): `interface-design`, `frontend-design`, `emil-design-eng`, `pick-ui-library` and `scroll-craft`, from four upstreams with their own licences (MIT texts in `third-party/`, Apache-2.0 for `frontend-design` in its own `LICENSE.txt`). `catch-up` is an adapted TStack skill: rewritten for ValKhana from the same commit, with the MIT `LICENSE` kept, and not byte-identical to upstream (see `SOURCES.md`). The rest are ValKhana-authored and private: `valkhana-workflow` and `valkhana-design`, the routing skill that decides which design skill or tool applies. They are proprietary, all rights reserved by the ValKhana repository owner (GitHub: Hurbur), for the owner's own machines and projects, with no open-source licence granted; each carries an `OWNERSHIP.md` notice. Project-specific ValKhana variants are separate.
+`skills/` holds four kinds of skill. Nine are vendored TStack skills, copied from [t3dotgg/tstack](https://github.com/t3dotgg/tstack) commit `b4260d887cf22bd26617cdf86847138577d46414`, unchanged apart from an added `LICENSE` notice file in each folder (MIT, the root `LICENSE`, which applies to this vendored content only). Five are vendored design skills, pinned to a commit and byte-identical to upstream apart from the two documented adaptations in `SOURCES.md` (a `LICENSE` file in four folders; `disable-model-invocation: true` removed from `pick-ui-library`): `interface-design`, `frontend-design`, `emil-design-eng`, `pick-ui-library` and `scroll-craft`, from four upstreams with their own licences (MIT texts in `third-party/`, Apache-2.0 for `frontend-design` in its own `LICENSE.txt`). `catch-up` is an adapted TStack skill: rewritten for ValKhana from the same commit, with the MIT `LICENSE` kept, and not byte-identical to upstream (see `SOURCES.md`). The rest are ValKhana-authored and proprietary (publicly visible, no licence granted): `valkhana-workflow` and `valkhana-design`, the routing skill that decides which design skill or tool applies. They are proprietary, all rights reserved by the ValKhana repository owner (GitHub: Hurbur), for the owner's own machines and projects, with no open-source licence granted; each carries an `OWNERSHIP.md` notice. Project-specific ValKhana variants are separate.
 
 Vendored design skills are installed per machine, not everywhere. `scroll-craft` goes on the Windows Desktop only, for Codex, OpenCode and Antigravity, and it must not be given a paid-service key. Where a marketplace plugin already provides the same skill (Desktop Claude Code), the plugin is used instead. See [`SOURCES.md`](SOURCES.md) for the details.
 
 **Where this is installed (actual state, design ecosystem):** Windows Desktop and the Main VM. Hub: the design skills are not installed there, and Hub is outside the current design deployment scope. The earlier distribution of the workflow skills (the TStack skills and `valkhana-workflow`) to other machines is recorded separately; this repository does not change or confirm it. `scroll-craft` is distributed to the Windows Desktop only (Codex, OpenCode, Antigravity; Claude Code uses the marketplace plugin). Main has no Antigravity CLI. Design libraries and rendering tools are project-local, never global. Free and local use only; no paid APIs. Everything Claude Code (ECC) is retired; see [`SOURCES.md`](SOURCES.md).
 
-Use Node.js 22.20 or later and existing GitHub credentials authorized for this private repository. First compare and back up existing skill directories and lock files. Install into the intended project, naming each skill and each agent:
+Use Node.js 22.20 or later. The repository is public, so no GitHub credentials are needed to install. First compare and back up existing skill directories and lock files. Install into the intended project, naming each skill and each agent:
 
 
 ```sh
-npx --yes skills@1.9.0 add Hurbur/valkhana-skills@<approved-full-commit> --skill <name> [--skill <name> ...] -a <agent> [-a <agent> ...] -y
+npx --yes skills@1.9.0 add ValKhana-rep/valkhana-skills@<approved-full-commit> --skill <name> [--skill <name> ...] -a <agent> [-a <agent> ...] -y
 npx --yes skills@1.9.0 list --json
 ```
 
@@ -23,7 +23,7 @@ Select only applicable agents; supported identifiers include `opencode`, `antigr
 **Antigravity on Windows** registers only real folders, not links, so install for it with `--copy`, using the same pinned-commit command form:
 
 ```sh
-npx --yes skills@1.9.0 add Hurbur/valkhana-skills@<approved-full-commit> --skill <name> [--skill <name> ...] -a antigravity --copy -y
+npx --yes skills@1.9.0 add ValKhana-rep/valkhana-skills@<approved-full-commit> --skill <name> [--skill <name> ...] -a antigravity --copy -y
 ```
 
 Copies are not updated in place: reinstall them on every update. Other harnesses keep the CLI's default linked install, which is updated in one place.
@@ -67,7 +67,7 @@ T3 Code is not a separate skill runtime. It runs these agents, which read their 
 `skills check` compares against the pinned ref, so it does not report a newer approved commit for a commit-pinned install. To find out whether an approved skill changed, compare its `skillFolderHash` in `~/.agents/.skill-lock.json` (global) with its folder's tree hash on `main` (a project `skills-lock.json` stores a SHA-256 `computedHash`, not a tree hash; there, compare the installed files with the repository at the pinned commit):
 
 ```sh
-gh api "repos/Hurbur/valkhana-skills/git/trees/main?recursive=1" --jq '.tree[] | select(.path=="skills/<name>") | .sha'
+gh api "repos/ValKhana-rep/valkhana-skills/git/trees/main?recursive=1" --jq '.tree[] | select(.path=="skills/<name>") | .sha'
 ```
 
 If the hashes match, the approved source for that skill hasn't changed. The lock entry identifies the source; it does not prove the installed bytes, so compare the installed files with the repository at the pinned commit when the contents matter. On Windows, Git may check files out with CRLF line endings. The lock hash still matches; only a raw file checksum differs.
@@ -89,7 +89,7 @@ unset GITHUB_TOKEN GH_TOKEN
 export DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 GIT_TERMINAL_PROMPT=0 GIT_CONFIG_GLOBAL=/dev/null
 export GH_CONFIG_DIR="$(mktemp -d)"
 export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/<read-only-deploy-key> -o IdentitiesOnly=yes -o BatchMode=yes"
-npx --yes skills@1.9.0 add "git@github.com:Hurbur/valkhana-skills.git#<full-commit>" --skill <name> -g -a <agent> -y
+npx --yes skills@1.9.0 add "https://github.com/ValKhana-rep/valkhana-skills.git#<full-commit>" --skill <name> -g -a <agent> -y
 ```
 
 Use the `owner/repo@<commit>` source form instead if the CLI version in use supports it for SSH sources. When piping the commands to the VM over SSH, add `< /dev/null` so nothing waits on stdin. Verify with `npx --yes skills@1.9.0 list -g --json` under the same account.
