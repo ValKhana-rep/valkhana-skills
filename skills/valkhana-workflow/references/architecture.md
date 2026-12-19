@@ -62,7 +62,7 @@ Before proposing anything new, check this table. Most needs are already covered.
 ### Other controls
 
 - Independent reviewer execution; the implementing model never reviews its own change.
-- The existing GitHub App, plus scoped Git credentials. Read-only deploy keys for skills-repository access on the VMs.
+- The existing GitHub App, plus scoped Git credentials. The skills repository is public, so the VMs install it anonymously over HTTPS with no deploy key.
 - Native device approval and pairing protections for remote access.
 - Concurrency caps on Main (see [models-and-council.md](models-and-council.md)).
 - Telemetry off: T3 telemetry off, `DO_NOT_TRACK=1`, and `DISABLE_TELEMETRY=1` for the Skills CLI.

@@ -82,14 +82,13 @@ For rollback, preserve changes made since the update, then reinstall the earlier
 
 ### Installing on a VM service account
 
-On a VM, run the CLI as the T3 service account, with that account's `HOME`, a read-only deploy key and no broad login:
+On a VM, run the CLI as the T3 service account, with that account's `HOME` and no login at all. The repository is public, so an anonymous HTTPS fetch is enough and no deploy key or token is needed:
 
 ```sh
 unset GITHUB_TOKEN GH_TOKEN
 export DISABLE_TELEMETRY=1 DO_NOT_TRACK=1 GIT_TERMINAL_PROMPT=0 GIT_CONFIG_GLOBAL=/dev/null
 export GH_CONFIG_DIR="$(mktemp -d)"
-export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/<read-only-deploy-key> -o IdentitiesOnly=yes -o BatchMode=yes"
-npx --yes skills@1.9.0 add "https://github.com/ValKhana-rep/valkhana-skills.git#<full-commit>" --skill <name> -g -a <agent> -y
+npx --yes skills@1.9.0 add ValKhana-rep/valkhana-skills@<full-commit> --skill <name> -g -a <agent> -y
 ```
 
-Use the `owner/repo@<commit>` source form instead if the CLI version in use supports it for SSH sources. When piping the commands to the VM over SSH, add `< /dev/null` so nothing waits on stdin. Verify with `npx --yes skills@1.9.0 list -g --json` under the same account.
+The `https://github.com/ValKhana-rep/valkhana-skills.git#<full-commit>` source form also works. When piping the commands to the VM over SSH, add `< /dev/null` so nothing waits on stdin. Verify with `npx --yes skills@1.9.0 list -g --json` under the same account.

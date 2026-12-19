@@ -78,7 +78,7 @@ Accepted limitations are not reopened for infrastructure work. Limitations found
   Agent ids: `claude-code`, `codex`, `opencode`, `antigravity`.
 - Verify: `npx --yes skills@1.9.0 list -g --json`.
 - Never run an unpinned `skills update`. `skills check` reports up to date for pinned installs; compare the lockfile `skillFolderHash` and `commit` with the repository instead (the repository README explains how).
-- On the VMs, run the CLI as the T3 service account with its read-only deploy-key identity and an isolated Git or gh configuration, as the repository README describes under "Installing on a VM service account".
+- On the VMs, run the CLI as the T3 service account with an isolated Git and gh configuration and no credentials (the repository is public), as the repository README describes under "Installing on a VM service account".
 - Update flow: change the skill in a PR in `ValKhana-rep/valkhana-skills`. Vendored changes also need the `vendored-update` label. Then one exact-head Opus review, green CI, and merge under the gate. Then reinstall the new pinned commit on each environment and agent, and verify discovery.
 - No auto-sync, cron jobs, daemons or scripts. Installing once does not keep machines synchronized.
 - If a skill is missing, restore it from the approved pinned commit. Do not upgrade unrelated skills.
