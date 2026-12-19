@@ -13,14 +13,15 @@ A new repository needs no new server, custom service, orchestration framework, r
    - actions pinned by full commit SHA;
    - `permissions: contents: read`;
    - `persist-credentials: false` on checkout;
-   - runs on every PR to the default branch;
+   - runs on every PR to the default branch and on `merge_group` (for the merge queue);
+   - generates its test list automatically, not from a shared hand-edited file;
    - no path filter on the required job.
 3. Add a ruleset on the default branch: require a pull request; required status check = the CI job name (strict); block force-push and deletion; no bypass actors.
 4. Extend the existing GitHub App's repository access where needed (owner action in the GitHub App installation settings).
 5. Extend the existing, appropriately scoped Git credentials. Never copy broad tokens.
 6. Add `AGENTS.md` and `CLAUDE.md` (CLAUDE.md points to AGENTS.md).
 7. Reference `valkhana-workflow` from them.
-8. Declare the mandatory independent Opus and Sol exact-head reviews.
+8. Declare the review rule: one independent Claude Opus 5.5 review of the exact current head, per [review-and-merge.md](review-and-merge.md). External models give feedback only.
 9. Declare the merge policy: `full-stop`, or conditional `full-send` together with its conditions.
 10. Clone and register the repository as a T3 project on Main (`t3_project_clone` / `t3_project_create`, or the T3 UI).
 11. Confirm repository identity and native PR tooling — for example, `pull_request_list` succeeds and checks are visible.
@@ -31,7 +32,7 @@ Repository instructions must stand alone for repository-specific requirements (n
 ## Optional
 
 - Daily PR reconciliation report workflow.
-- A repository-specific durable review workflow — only when genuinely needed (see [architecture.md](architecture.md#production-pr-system-vs-pilot-v6)).
+- A repository-specific durable review workflow — only when genuinely needed (see [architecture.md](architecture.md#production-pr-system-and-pilot-v6)).
 - A local Windows Desktop checkout.
 
 ## AGENTS.md template
@@ -51,13 +52,14 @@ below are mandatory here even if that skill is unavailable.
 - Required CI check: [job name]
 
 ## Pull requests
-- Every PR needs an independent Claude Opus 5.5 review and an independent
-  GPT-6.2 Sol review of the exact current head SHA. The implementing model
-  never reviews its own change. New commits require fresh reviews.
-- No reviewer substitution. If a mandatory reviewer or gate is
-  unavailable, keep the PR not-ready and report.
+- Every PR needs one independent Claude Opus 5.5 review of the exact current
+  head SHA, returning PASS. The implementing model never reviews its own
+  change. New commits require a fresh review.
+- Do not substitute a reviewer. If the Opus review or a gate cannot be
+  completed, keep the PR not-ready and report.
 - Blocking findings must be resolved and required CI must pass.
-- Never bypass branch protection or use admin merge.
+- Never bypass branch protection. Never use admin merge by default; a batch
+  of admin merges needs the owner's explicit approval of that batch.
 
 ## Merge policy
 - [full-stop: agents prepare a verified merge-ready PR; the owner merges.]

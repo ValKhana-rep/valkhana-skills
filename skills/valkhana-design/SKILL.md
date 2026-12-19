@@ -21,8 +21,8 @@ Router only. It picks the skill or tool, keeps one design record per project, ke
 
 | Task | Skill or tool | Intended distribution |
 |---|---|---|
-| Marketing, landing or editorial page | `frontend-design` | Desktop, Main; later Hub, Auxiliary |
-| Product UI, dashboards, admin, business apps | `interface-design` | Desktop, Main; later Hub, Auxiliary |
+| Marketing, landing or editorial page | `frontend-design` | Desktop, Main; later Hub |
+| Product UI, dashboards, admin, business apps | `interface-design` | Desktop, Main; later Hub |
 | Scroll-driven premium site | `scroll-craft` | Windows Desktop only |
 | Interaction polish, transitions, microinteractions | `emil-design-eng` | Desktop, Main; later Hub |
 | Genuine library gap the project's own component system does not cover | `pick-ui-library` | Desktop, Main; later Hub |
@@ -30,7 +30,7 @@ Router only. It picks the skill or tool, keeps one design record per project, ke
 | Motion, video, 3D | [references/motion.md](references/motion.md) | Rendering on Windows Desktop only |
 | Component choices | [references/components.md](references/components.md) | Any |
 
-- Distribution above is intended. Installation is per machine (Windows Desktop and Main today; Hub and Auxiliary are outside the current deployment scope); the repository cannot confirm what is installed where, so check before relying on a skill.
+- Distribution above is intended. Installation is per machine (Windows Desktop and Main today; Hub is outside the current deployment scope); the repository cannot confirm what is installed where, so check before relying on a skill.
 - Use ONE primary design skill per task. If two apply, the more specific task row wins. `emil-design-eng` may be added as a secondary skill for interaction polish only.
 - These routed skills take precedence over any other design skills or plugins installed on a machine.
 

@@ -16,7 +16,7 @@ Pick the simplest tool that does the job. Return to [SKILL.md](../SKILL.md) for 
 ## Rules
 
 - Never combine overlapping motion frameworks in one deliverable (for example HyperFrames and Remotion, or two UI motion libraries).
-- Video rendering, headless 3D rendering and FFmpeg encoding run on the Windows Desktop only. Never install rendering stacks on Main, Auxiliary or Hub.
+- Video rendering, headless 3D rendering and FFmpeg encoding run on the Windows Desktop only. Never install rendering stacks on Main or Hub.
 - Remotion and HyperFrames agent skills stay project-local, recorded in each project's `skills-lock.json`.
 
 ## Licence and cost

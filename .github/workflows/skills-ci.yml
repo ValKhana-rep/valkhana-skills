@@ -73,6 +73,10 @@ jobs:
           fi
           vendored=$(printf '%s\n%s\n' "$head_table" "$base_table" | cut -d' ' -f1 | sed '/^$/d' | sort -u)
           head_vendored=$(cut -d' ' -f1 <<< "$head_table")
+          # Adapted TStack skills (ValKhana-rewritten; listed in the
+          # "ValKhana adaptations" table, not in the vendored tables).
+          adapted=$(git show HEAD:SOURCES.md | awk '/^## /{insec=($0=="## ValKhana adaptations to vendored skills")} insec' \
+            | sed -nE 's/^\| *([A-Za-z0-9._-]+) *\|.*\| *`[0-9a-f]{40}` *\| *$/\1/p')
           authored=$(git show HEAD:SOURCES.md | awk '/^## /{insec=($0=="## ValKhana-authored")} insec' \
             | sed -nE 's/^- `([A-Za-z0-9._-]+)`.*$/\1/p')
           while read -r name; do
@@ -99,6 +103,8 @@ jobs:
               continue
             elif grep -qxF "$name" <<< "$authored"; then
               echo "PASS: skills/$name is ValKhana-authored"
+            elif grep -qxF "$name" <<< "$adapted"; then
+              echo "PASS: skills/$name is an adapted TStack skill (see adaptations table)"
             else
               echo "FAIL: skills/$name is neither vendored nor ValKhana-authored"; fail=1
             fi
@@ -149,7 +155,7 @@ jobs:
             echo "FAIL: no adapted skills parsed from SOURCES.md"; exit 1
           fi
           names=$(awk '{print $1}' <<< "$rows" | sort | tr '\n' ' ')
-          expected="babysit-pr council emil-design-eng file-pr full-send full-stop interface-design leaving-pr-comments modernize pick-ui-library scroll-craft sol-loop takeover "
+          expected="babysit-pr catch-up council emil-design-eng file-pr full-send full-stop interface-design leaving-pr-comments modernize pick-ui-library scroll-craft sol-loop takeover "
           if [ "$names" != "$expected" ]; then
             echo "FAIL: adapted skills must be exactly: $expected; got: $names"; exit 1
           fi
@@ -162,7 +168,7 @@ jobs:
               interface-design) twin=third-party/interface-design-LICENSE ;;
               emil-design-eng|pick-ui-library) twin=third-party/emilkowalski-skills-LICENSE ;;
               scroll-craft) twin=third-party/scroll-craft-LICENSE ;;
-              babysit-pr|council|file-pr|full-send|full-stop|leaving-pr-comments|modernize|sol-loop|takeover) twin=LICENSE ;;
+              babysit-pr|catch-up|council|file-pr|full-send|full-stop|leaving-pr-comments|modernize|sol-loop|takeover) twin=LICENSE ;;
               *) echo "FAIL: skills/$name has no known adaptation rule"; fail=1; continue ;;
             esac
             lic=$(git rev-parse -q --verify "HEAD:skills/$name/LICENSE" 2>/dev/null || echo missing)
@@ -173,6 +179,11 @@ jobs:
             licmode=$(git ls-tree "HEAD:skills/$name" LICENSE | cut -d' ' -f1)
             if [ "$licmode" != "100644" ]; then
               echo "FAIL: skills/$name/LICENSE has mode $licmode, expected 100644"; fail=1; continue
+            fi
+            if [ "$name" = "catch-up" ]; then
+              # ValKhana-rewritten content: the upstream tree is recorded for
+              # traceability only, so the rebuild comparison does not apply.
+              echo "PASS: skills/$name is ValKhana-adapted (LICENSE checked; rebuild not applicable)"; continue
             fi
             listing=$(git ls-tree "HEAD:skills/$name" | grep -v -P '\tLICENSE$' || true)
             if [ "$name" = "pick-ui-library" ]; then

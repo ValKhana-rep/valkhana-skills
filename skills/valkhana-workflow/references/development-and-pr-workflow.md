@@ -1,60 +1,96 @@
 # Development and PR workflow
 
-Read this when you are executing the development lifecycle and need to know which native T3 tool or skill each step uses, or what a native T3 tool is for.
+Read this when you are executing the lifecycle and need the step-to-tool mapping, the validation rules, Preview and Demo, workflow rules, or thread hygiene.
 
 Back to [SKILL.md](../SKILL.md).
 
-The mandatory review and merge policy is stated in full in [SKILL.md](../SKILL.md#mandatory-pr-review-and-merge-policy). This file maps it onto tools; it does not restate any skill's procedure. Load each skill through the harness before using it.
-
 ## How the lifecycle runs
 
-The orchestrator (Claude Opus 5.5) works in a native T3 thread in the repository's T3 project. It plans, then delegates implementation and review to child agents on the configured providers with `delegate_task`, using isolated worktrees when work runs in parallel or produces a PR. Children follow the TStack skills for PR procedure; GitHub operations go through native T3 PR and CI tools. The orchestrator synthesizes results and does the final verification against the owner's acceptance criteria.
+The orchestrator (Claude Opus 5.5) works in one native T3 thread per workstream. It plans, then delegates with `delegate_task`, using isolated worktrees for parallel or PR-bound work. Delegates follow the TStack skills for PR procedure. GitHub operations go through native T3 PR and CI tools. The orchestrator checks the result against the owner's acceptance criteria.
 
 ## Step mapping
 
-| # | Step | Tools / skills |
+| # | Step | Tools and skills |
 |---|---|---|
-| 1 | Receive the owner's requirements | The T3 thread |
-| 2 | Identify the actual objective, constraints and acceptance criteria | Repository AGENTS.md / CLAUDE.md; ask the owner only when genuinely blocked |
-| 3 | Inspect existing functionality before proposing new implementation | Read the codebase; check the capability inventory in [architecture.md](architecture.md) |
-| 4 | Use native capabilities and maintained integrations | Native T3 tools; existing libraries and integrations |
-| 5 | Make a proportionate plan | Orchestrator; `council` only for consequential decisions |
-| 6 | Delegate suitable work to Sonnet and Hydrogen | `orchestrator_capabilities` (once), then `delegate_task` with medium effort |
-| 7 | Escalate complex problems to Sol | `delegate_task` to `codex` / `gpt-6.2-sol` |
-| 8 | Use isolated worktrees for parallel implementation | `delegate_task` with `isolation:"worktree"` |
-| 9 | Run project-specific deterministic tests | The repository's own test and CI commands, respecting Main concurrency limits |
-| 10 | Create or update the PR | `file-pr`; `pull_request_create`; `link_pull_request` |
-| 11 | Independent Opus and Sol reviews of the exact current head | Two separate `delegate_task` reviews; `pull_request_read` (`include: ["diff"]`) pinned to the head SHA; `sol-loop` may structure the Sol side; `leaving-pr-comments` for posting findings |
-| 12 | Resolve blocking findings | Implementer fixes; `pull_request_respond` / `leaving-pr-comments` for threads |
-| 13 | Re-run reviews after head changes | New review delegations on the new head SHA — prior verdicts are void |
-| 14 | Verify all required CI checks | `pull_request_read` (`include: ["checks"]`), `ci_logs`, `ci_rerun`; `babysit-pr` + `watch_pull_request` while waiting |
-| 15 | Apply the repository's authorized merge policy | `full-stop` (owner merges) or `full-send` (gated `pull_request_merge` with `expectedHeadSha`) |
-| 16 | Complete without unrelated work | `unwatch_pull_request`; final report to the owner |
+| 1 | Receive requirements | The workstream thread |
+| 2 | Objective, constraints, acceptance criteria | Repository AGENTS.md or CLAUDE.md; ask the owner only when genuinely blocked |
+| 3 | Inspect existing functionality | Read the code; check [architecture.md](architecture.md) |
+| 4 | Use native capabilities and maintained integrations | Native T3 tools; existing libraries |
+| 5 | Plan proportionately | Orchestrator; `council` only for real decisions |
+| 6 | Delegate implementation | `orchestrator_capabilities` once per thread, then `delegate_task` at medium effort (Haiku; Sonnet from fix round 6) |
+| 7 | Diagnosis | Sonnet; never swarm debugging |
+| 8 | Parallel work | `delegate_task` with `isolation:"worktree"`; at most two swarms |
+| 9 | Pre-PR checks | Main VM `~/prepr/prepr-check.sh <repo> [base]`; see Validation below |
+| 10 | Open the PR | `file-pr`; `pull_request_create`; `link_pull_request` |
+| 11 | Preview, then Demo | See Preview and Demo below |
+| 12 | Exact-head Opus review | One `delegate_task` review; `pull_request_read` with `include: ["diff"]` pinned to the head |
+| 13 | Resolve findings | Implementer fixes; `pull_request_respond` or `leaving-pr-comments` for threads |
+| 14 | Re-review every new head | Prior verdicts are STALE |
+| 15 | Verify required CI | `pull_request_read` with `include: ["checks"]`; `ci_logs`; `ci_rerun`; `babysit-pr` |
+| 16 | Merge | The merge gate in [review-and-merge.md](review-and-merge.md) |
+| 17 | Settle | `unwatch_pull_request`; receipt to the owner; `catch-up` for stale threads |
+
+## Skills used
+
+Load each skill through the harness before using it. Never modify or re-create a skill.
+
+| Skill | Use |
+|---|---|
+| `file-pr`, `babysit-pr`, `leaving-pr-comments` | Open a PR, watch it, post feedback |
+| `full-stop`, `full-send` | Merge policy (see the merge gate) |
+| `council` | Real decisions and milestones only |
+| `sol-loop` | Not used in builds. While other families are feedback-only, Sol output is feedback after the work is done, never inside the build loop |
+| `catch-up` | Stale thread: DROP or CONTINUE |
+| `takeover`, `modernize` | Situational; load only when relevant |
+
+## Validation
+
+- Pre-PR checks run on the Main VM with `~/prepr/prepr-check.sh <repo> [base]`. It runs ruff format and check, gitleaks over the branch range, and the root unit tests on a single worker. Two agents at most on Main.
+- The laptop runs none of these. Builds and tests run on GitHub CI, which is public and unlimited.
+- Changes that deploy to the Hub attach Preview and Demo evidence under a heading named "Validation" in the PR body (see below).
+
+## Preview and Demo
+
+Scope: mandatory for any change that deploys to the Hub (Preview first, then Demo). Not applicable to repositories with nothing to deploy, such as this skills repository. Record both results under the PR's "Validation" heading, with the head SHA each one ran on. A Preview result on an older head does not count for Demo.
+
+## Workflow rules
+
+- A workflow stage never returns `null`. A null return silently drops its task: one run lost 7 tasks. Return a placeholder object instead.
+- After any workflow, check that every task produced its commit. Do not assume success from the summary.
+
+## Threads and memory
+
+- One orchestrator thread per workstream (for example ACC build, Hub deploy, Azure Haven, Ops and CI). Keep its state in a `TASKS.md`-style file.
+- Settle a thread when its workstream is done. Show the list of stale threads first when the owner's threads are involved; `catch-up` handles the rest.
+- Child threads report back to the coordinating thread when they finish, at each phase, and on any blocker, with `t3_thread_send` in queue mode.
+- Thread groups are for viewing only, not for coordination.
+- Delegates never poll or sleep. Report and end.
+- Keep standing instruction files and memory short and current: one CURRENT operating-model note. Workflows belong in skills, not in memory.
 
 ## Review rules (summary)
 
-- Opus and Sol each review independently from the diff, not from each other's findings, on the exact current head SHA.
+- The Opus reviewer works from the diff and the exact head SHA, not from other findings.
 - The implementing model never reviews its own change.
-- Record verdicts as PR comments or thread outputs pinned to the head SHA; GitHub does not enforce the two AI approvals.
-- Any new commit voids both verdicts until re-reviewed.
-- If a reviewer is unavailable or independence cannot be ensured, the PR stays not-ready; stop and report.
+- Any new commit voids the prior verdict.
+- Only the Opus gate review can block a merge. External feedback never blocks. If the Opus review cannot be completed, see the merge gate in [review-and-merge.md](review-and-merge.md).
+- Reviews are event-driven: a PR opened or updated, a milestone, or a real decision. Never on a timer.
 
 ## Native T3 tools
 
 | Tool | Purpose and when |
 |---|---|
-| `orchestrator_capabilities` | Lists available providers, models and options. Call once per thread before the first `delegate_task`. |
-| `delegate_task` | Starts a child agent on a chosen provider/model. Use `isolation:"worktree"` for a separate checkout or PR. |
-| `task_status` / `task_cancel` | Inspect or stop a delegate. Do not poll; follow the delegate's `next`. Cancel delegates you no longer need. |
-| `pull_request_create` | Opens a PR (and links it to the thread). |
-| `pull_request_read` | Reads a PR; `include: ["checks", "body", "threads", "comments", "diff"]` as needed. |
-| `pull_request_list` | Lists PRs; also confirms native repository access. |
-| `pull_request_review` | Submits a review. Approving takes `expectedHeadSha` pinned to the inspected commit. |
+| `orchestrator_capabilities` | Lists providers, models and options. Call once per thread before the first `delegate_task`. |
+| `delegate_task` | Starts a child on a chosen provider and model. Use `isolation:"worktree"` for a separate checkout or PR. |
+| `task_status` and `task_cancel` | Inspect or stop a delegate. Do not poll; follow the delegate's `next`. |
+| `pull_request_create` | Opens a PR and links it to the thread. |
+| `pull_request_read` | Reads a PR with `include` set to `checks`, `body`, `threads`, `comments` or `diff`. |
+| `pull_request_list` | Lists PRs; also confirms repository access. |
+| `pull_request_review` | Submits a review. Approving requires `expectedHeadSha`. |
 | `pull_request_respond` | Replies to or resolves review threads. |
-| `pull_request_merge` | Merges; takes `expectedHeadSha` pinned to the reviewed commit. Only under an authorized merge policy. |
-| `ci_logs` / `ci_rerun` | Read failing check logs; rerun checks. |
-| `watch_pull_request` / `unwatch_pull_request` | Event-driven PR monitoring. No sleep loops or polling. Unwatch before handing back. |
-| `link_pull_request` / `link_pull_requests` | Link PRs the thread created or pushed to. |
-| `read_pull_request_guide` / `write_pull_request_guides` | Read or write repository review guides. |
+| `pull_request_merge` | Merges with `expectedHeadSha`. Only under an authorized merge policy. |
+| `ci_logs` and `ci_rerun` | Read failing check logs; rerun checks. |
+| `watch_pull_request` and `unwatch_pull_request` | Event-driven monitoring. No sleep loops. Unwatch before handing back. |
+| `link_pull_request` and `link_pull_requests` | Link PRs the thread created or pushed to. |
+| `read_pull_request_guide` and `write_pull_request_guides` | Read or write repository review guides. |
 
-Tool availability can differ per harness and some tools are deferred-loaded; load them before calling. If a tool is unavailable, report it rather than building a replacement.
+Tool availability can differ by harness, and some tools load on demand. Load a tool before calling it. If a tool is unavailable, report it; do not build a replacement.
