@@ -47,6 +47,14 @@ If any gate cannot be met, stop and report. Do not substitute a reviewer.
 
 - Use the GitHub merge queue where it is enabled. Where it is not, use Update branch, then merge.
 - CI must trigger on `merge_group`, or the queue cannot build.
+- The repository setting "Allow auto-merge" must be on. With a merge queue, `gh pr merge` enqueues the PR through the auto-merge API and fails with "Auto merge is not allowed for this repository" if the setting is off.
+- Fallback if `gh pr merge` cannot enqueue: the GraphQL `enqueuePullRequest` mutation with `expectedHeadOid` set to the reviewed head SHA, which refuses a PR whose head has moved:
+
+  ```sh
+  gh-valkhana api graphql -f query='mutation($id:ID!,$oid:GitObjectID!){enqueuePullRequest(input:{pullRequestId:$id,expectedHeadOid:$oid}){mergeQueueEntry{state position}}}' -f id=<prNodeId> -f oid=<reviewedSha>
+  ```
+
+- A PR that is BEHIND the base branch can be queued without a rebase. The queue builds and tests it on top of the current base and the entries ahead of it, and merges only if `ci` passes there. Do not rebase just to clear BEHIND.
 - Auto-generate CI test lists. Do not keep a shared hand-edited list file.
 - Run merge trains on purpose, before a queue builds, not as a standing habit.
 - `full-stop`: the owner merges, for example `gh pr merge --match-head-commit <reviewedSha>`.
