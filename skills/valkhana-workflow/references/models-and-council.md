@@ -18,17 +18,17 @@ Set effort explicitly to medium in `target.options`. Claude Fable is not used fo
 
 ## Out of service, and when it returns
 
-Owner decision 2026-12-18: Claude-only for everything, including reviews and council, until the owner confirms that external models are back (planned 12-23, pending owner confirmation).
+Owner decision 2026-12-18: Claude-only for everything, including reviews and council, until the external-models trial week starts on 2026-12-23 (after the Codex usage reset, 13:18 local). The trial week is confirmed by the owner (2026-12-19) and runs to 2026-12-30.
 
 | Model | Former seat | Status | Returns |
 |---|---|---|---|
-| Codex GPT-6.2 Sol | PR review, complex escalation | Out (usage limit) | When the owner confirms return (planned 12-23); feedback only |
-| Codex GPT-6.2 Astra | Council, OpenAI seat | Out | When the owner confirms return (planned 12-23); feedback only |
-| Antigravity Gemini 4 Hydrogen | Council, Google seat | Out; removed as an implementer | When the owner confirms return (planned 12-23); feedback only; never an implementer |
+| Codex GPT-6.2 Sol | PR review, complex escalation | Out (usage limit) | Trial week from 2026-12-23 (confirmed); feedback only |
+| Codex GPT-6.2 Astra | Council, OpenAI seat | Out | Trial week from 2026-12-23 (confirmed); feedback only |
+| Antigravity Gemini 4 Hydrogen | Council, Google seat | Out; removed as an implementer | Trial week from 2026-12-23 (confirmed); feedback only; never an implementer |
 
 Gemini Hydrogen is the only Gemini seat name. (History: the former Gemini 4 Neon council seat is retired; do not use that name.)
 
-Once the owner confirms return, these models give feedback after the work is done. They never sit in the build loop and never block a merge. Builds use the orchestrator's own family (Claude).
+During the trial week (from 2026-12-23), these models give feedback after the work is done. They never sit in the build loop and never block a merge. Builds use the orchestrator's own family (Claude).
 
 ## Delegation rules
 
@@ -41,7 +41,7 @@ Once the owner confirms return, these models give feedback after the work is don
 ## Swarms and capacity
 
 - Plan first, then swarm. Swarm only planned, independent, PR-sized tasks. Never swarm debugging, design or infrastructure work.
-- 1 swarm at a time (2 only after the owner lifts the rule).
+- 1 swarm per thread.
 - Haiku-heavy. Never Fable.
 - Evidence: all five Claude 5-hour limit hits (2026-12-16 to 12-18) came with 3-8 concurrent workflows. One swarm uses about 3% of a window.
 - No fixed agent-count roles or personas (no "security engineer", no "frontend optimizer"). Use general reviewers.
@@ -59,8 +59,8 @@ Council is for real decisions and milestones, not routine work. It never substit
 
 - Brief: 5 KB or less. No repository browsing; the brief carries what the council needs.
 - No fixed-interval council (no six-hourly council).
-- Seats while Claude-only (until the owner confirms external models are back): Claude Opus 5.5 (`claudeAgent` / `claude-opus-5-5`) for the Anthropic perspective, and Claude Sonnet 5.5 (`claudeAgent` / `claude-sonnet-5-5`) for requirements alignment, feasibility and maintainability.
-- When the owner confirms return, GPT Astra and Gemini Hydrogen seats return as feedback seats.
+- Seats while Claude-only (until the trial week starts on 2026-12-23): Claude Opus 5.5 (`claudeAgent` / `claude-opus-5-5`) for the Anthropic perspective, and Claude Sonnet 5.5 (`claudeAgent` / `claude-sonnet-5-5`) for requirements alignment, feasibility and maintainability.
+- From 2026-12-23 (the trial week), GPT Astra and Gemini Hydrogen seats return as feedback seats.
 - ValKhana runs the council at medium effort. This overrides the vendored `council` skill, which asks for high reasoning effort. This is the only place this override is stated; other files link here.
 - Load the bare `council` skill through the harness. Do not use a plugin variant.
 - A model must not sit on a council that judges work it implemented. Report the conflict and ask the owner.

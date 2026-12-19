@@ -19,7 +19,7 @@ The orchestrator (Claude Opus 5.5) works in one native T3 thread per workstream.
 | 5 | Plan proportionately | Orchestrator; `council` only for real decisions |
 | 6 | Delegate implementation | `orchestrator_capabilities` once per thread, then `delegate_task` at medium effort (Haiku; Sonnet from fix round 6) |
 | 7 | Diagnosis | Sonnet; never swarm debugging |
-| 8 | Parallel work | `delegate_task` with `isolation:"worktree"`; 1 swarm at a time (2 only after the owner lifts the rule) |
+| 8 | Parallel work | `delegate_task` with `isolation:"worktree"`; 1 swarm per thread |
 | 9 | Pre-PR checks | Main VM `~/prepr/prepr-check.sh <repo> [base]`; see Validation below |
 | 10 | Open the PR | `file-pr`; `pull_request_create`; `link_pull_request` |
 | 11 | Preview, then Demo | See Preview and Demo below |
