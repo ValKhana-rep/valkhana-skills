@@ -61,7 +61,7 @@ Review these weekly. If opened:finished drifts above 1:1, stop spawning new work
 | New repositories need initial configuration | Accept as ordinary onboarding |
 | The full autonomous merge path has not completed the same acceptance exercise as full-stop | Do not misrepresent its validation status |
 | Skill discovery behavior differs between harnesses | Use supported discovery and explicit invocation where needed |
-| Codex and Antigravity are out of service until 2026-12-23 | Claude-only rule applies; see [models-and-council.md](models-and-council.md#out-of-service-and-when-it-returns) |
+| Codex and Antigravity are out of service until the owner confirms return (planned 12-23, pending owner confirmation) | Claude-only rule applies; see [models-and-council.md](models-and-council.md#out-of-service-and-when-it-returns) |
 
 Accepted limitations are not reopened for infrastructure work. Limitations found in a workstream are logged as `L-n` in its `POLISH-BACKLOG.md`.
 
