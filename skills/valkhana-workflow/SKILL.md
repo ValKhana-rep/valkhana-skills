@@ -28,7 +28,7 @@ Native first (T3 Code, harness, GitHub), then configuration of what exists, then
 | Implementation, fixes (rounds 1-5), research, docs | Claude Haiku 5.5 (`claudeAgent` / `claude-haiku-5-5`) |
 | Fix rounds 6 and later, diagnosis | Claude Sonnet 5.5 (`claudeAgent` / `claude-sonnet-5-5`) |
 | Claude Fable | Not for swarm work |
-| Codex (Sol, Astra) and Antigravity (Gemini Hydrogen) | Out; feedback only when the owner confirms they are back (planned 12-23, pending owner confirmation) |
+| Codex (Sol, Astra) and Antigravity (Gemini Hydrogen) | Out until the confirmed trial week (2026-12-23 to 12-30, after the Codex reset); feedback only |
 
 Builds use the orchestrator's own model family (Claude). Other families never sit in the build loop. Details, council seats and the out-of-service table: [models-and-council.md](references/models-and-council.md).
 
@@ -46,7 +46,7 @@ Step detail, validation, Preview and Demo, workflow rules and thread hygiene: [d
 
 ## Swarms and capacity
 
-- 1 swarm at a time (2 only after the owner lifts the rule). Haiku-heavy; never Fable.
+- 1 swarm per thread. Haiku-heavy; never Fable.
 - Throughput comes from the merge lane, not more swarms. Keep opened:finished near 1:1; when PRs pile up, stop spawning and clear the lane.
 
 Evidence and the weekly metrics: [models-and-council.md](references/models-and-council.md) and [maintenance-and-limitations.md](references/maintenance-and-limitations.md).

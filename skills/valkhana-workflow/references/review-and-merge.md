@@ -28,13 +28,13 @@ Evidence for the rules: 1 of 31 Opus PR reviews approved on the first round. The
 
 A PR is merge-ready only when all of these hold on the same head SHA:
 
-1. One Opus review returns PASS on that head (the Claude-only rule, in force until the owner confirms external models are back).
+1. One Opus review returns PASS on that head (the Claude-only rule, in force until the trial week starts on 2026-12-23).
 2. Required CI is green. CI checks run on GitHub; no laptop check counts.
 3. For a change that deploys to the Hub, Preview and Demo evidence is attached for the same head (see [development-and-pr-workflow.md](development-and-pr-workflow.md)). Repositories with nothing to deploy, such as this skills repository, skip this item.
 4. No blocking finding is open, and no owner decision is open.
 5. The repository's merge policy is satisfied: `full-stop` (owner merges) unless the repository's AGENTS.md or CLAUDE.md authorizes `full-send` within stated conditions.
 
-When the owner confirms Codex and Antigravity are back (planned 12-23, pending owner confirmation), the Opus review stays the gate. External models add feedback only, after the work is done.
+During the confirmed external-models trial week (2026-12-23 to 12-30), the Opus review stays the gate. External models add feedback only, after the work is done.
 
 If any gate cannot be met, stop and report. Do not substitute a reviewer.
 
@@ -106,7 +106,7 @@ The PR sweep is a section of this reference, not a separate skill or bot.
 - Ranks open PRs by win and by risk, separately, and lists what each PR with risk above low needs.
 - Never merges. Full Send already merges PRs that pass the gate; the sweep is feedback only.
 - Sweeps only stalled PRs, open more than 4 hours.
-- Runs only while external models are active (after the owner confirms they are back). Panel then: Opus plus Sol plus Hydrogen. There are no sweeps during the Claude-only period.
+- Runs only while external models are active (during the trial week, from 2026-12-23). Panel then: Opus plus Sol plus Hydrogen. There are no sweeps during the Claude-only period.
 - Rotate sweeps by what changed, not by a fixed timer.
 
 Output table:
