@@ -6,20 +6,26 @@ Each vendored entry is a reviewed upstream skill folder, pinned to an approved u
 
 - Upstream: https://github.com/t3dotgg/tstack
 - Licence: MIT, Copyright (c) 2026 Theo Browne. The full text is in the root `LICENSE`, which applies to the vendored TStack content only, not to ValKhana-authored skills. Each TStack skill folder also carries a byte-identical copy as `skills/<name>/LICENSE`, so the notice accompanies every installed copy; `skills/valkhana-workflow/references/third-party-notices.md` repeats it for readers of the workflow skill. The upstream skill content (`SKILL.md`, scripts and other files) is unmodified; the `LICENSE` file is the only addition and is an accompanying distribution notice, not upstream content.
-- Approved upstream commit: `11e37a74d0a6868c121cd0910ab2b3bd9873b92a` (2026-11-11, "feat(council): act on results as they arrive")
-- Imported into this repository at commit `6e8f3c71bd228fabab681c6daf923efa01532611` (2026-11-17). Every file was checked byte for byte against upstream on 2026-11-19. The upstream commit pin above is unchanged. The tree hashes below are the canonical trees, that is upstream plus the added `LICENSE`; the upstream trees are recorded under "ValKhana adaptations to vendored skills".
+- Approved upstream commit: `b4260d887cf22bd26617cdf86847138577d46414` (2026-12-13, "Simplify loop, PR, and review skills"). Previously approved: `11e37a74d0a6868c121cd0910ab2b3bd9873b92a` (2026-11-11). The `catch-up` skill is taken from the same commit as a ValKhana adaptation (see below).
+- Imported into this repository at commit `6e8f3c71bd228fabab681c6daf923efa01532611` (2026-11-17). The `workflow-v2` change (2026-12-19) re-copied the nine TStack folders from the pinned commit above; every file blob except the added `LICENSE` equals upstream. The tree hashes below are the canonical trees, that is upstream plus the added `LICENSE`; the upstream trees are recorded under "ValKhana adaptations to vendored skills".
 
 | Skill | Tree hash (`skillFolderHash`) | Extra files |
 |---|---|---|
-| babysit-pr | `13ae43eefddfecb9f5b14e93601e44febe40570e` | `scripts/pr-wait`, `LICENSE` (added) |
-| council | `c7f87c746caaae15ef8de775e9bd8c8196285154` | `LICENSE` (added) |
-| file-pr | `290636b3edf54fa338fe5947d45800331a91ace2` | `LICENSE` (added) |
-| full-send | `d8c7f085c960045f08b71267971e3396f670c04a` | `agents/openai.yaml`, `LICENSE` (added) |
-| full-stop | `36df253935e4d5af5838c7febf4880dbdd57b408` | `agents/openai.yaml`, `LICENSE` (added) |
-| leaving-pr-comments | `880554afa35f2bc4de43bebe0f3d228869182bf6` | `agents/openai.yaml`, `LICENSE` (added) |
-| modernize | `d645a5f03355111e45e3ed580ef6abd2441c19d5` | `agents/openai.yaml`, `LICENSE` (added) |
-| sol-loop | `dbe6865e7ca835b2f031ca9f141f7a06bcacc6fb` | `LICENSE` (added) |
+| babysit-pr | `80344745f67e7814a0e8d502d811ab8950195123` | `scripts/pr-wait`, `LICENSE` (added) |
+| council | `78395876308172abc65e7e3dc8f4e57e65ddc278` | `LICENSE` (added) |
+| file-pr | `d2e7109bce91f77d9601edc082f06d6c235fc98c` | `LICENSE` (added) |
+| full-send | `08428337bf01ba76fd131b18766c4cd2d558c715` | `agents/openai.yaml`, `LICENSE` (added) |
+| full-stop | `96b9b67181f2e79df82c5e3e9552ef179f6dd0ef` | `agents/openai.yaml`, `LICENSE` (added) |
+| leaving-pr-comments | `7fbf6ec806f704c82e6ba8b5bb990b0c0d772d76` | `agents/openai.yaml`, `LICENSE` (added) |
+| modernize | `482764efaf08257dcd9d7cc48145d63345811e87` | `agents/openai.yaml`, `LICENSE` (added) |
+| sol-loop | `8e6e15ff8d51deb7b96ddd3d8875c1f8648206ec` | `LICENSE` (added) |
 | takeover | `efa320fe6a24af86ebf0e609be94858744ee415b` | `LICENSE` (added) |
+
+## PStack (ideas credited, no files copied)
+
+- Upstream: `harness/pstack` in https://github.com/cursor/plugins at commit `37a77f767cd0a409a746e00bff005f6a9166d218` (the `cursor/plugins` tree at `37a77f76`).
+- Licence: MIT, Copyright (c) 2026 Lauren Tan. The full text is in `third-party/pstack-LICENSE`.
+- Used: three small ideas, rewritten in our own words inside `catch-up` (not copied): the short reply format (ketchup), "verify inherited claims before acting" (session pickup), and the checks before removing a worktree (worktree cleanup). No PStack file is copied into this repository.
 
 ## Dammyjay93/interface-design
 
@@ -74,7 +80,8 @@ Each vendored entry is a reviewed upstream skill folder, pinned to an approved u
 Thirteen vendored skills (four design skills and the nine TStack skills) differ from upstream in exactly the ways below. Everything else is byte-identical to upstream, and CI enforces it by rebuilding the upstream tree from HEAD and comparing it with the upstream tree recorded here.
 
 - **`LICENSE` added** to `interface-design`, `emil-design-eng`, `pick-ui-library` and `scroll-craft`, byte-identical to the matching file in `third-party/`, and to all nine TStack skills (`babysit-pr`, `council`, `file-pr`, `full-send`, `full-stop`, `leaving-pr-comments`, `modernize`, `sol-loop`, `takeover`), byte-identical to the root `LICENSE`. Reason: the Skills CLI copies only `skills/<name>/`, and the MIT text requires the notice in all copies or substantial portions of the software.
-- **TStack: only the notice is added.** The upstream skill content (`SKILL.md` instructions, scripts and other files) and the approved upstream commit `11e37a74d0a6868c121cd0910ab2b3bd9873b92a` are unchanged. The added `LICENSE` is an accompanying distribution notice, not upstream skill content.
+- **`catch-up` (adapted, not vendored):** rewritten for ValKhana (Claude-only, owner-thread list rule, PStack ideas folded in) from the TStack `catch-up` at the pinned commit. It keeps the TStack MIT notice as `LICENSE` (byte-identical to the root `LICENSE`) and is listed here, not in the vendored tables. CI accepts it by this table and checks only its `LICENSE` twin.
+- **TStack: only the notice is added.** The upstream skill content (`SKILL.md` instructions, scripts and other files) and the approved upstream commit `b4260d887cf22bd26617cdf86847138577d46414` are unchanged. The added `LICENSE` is an accompanying distribution notice, not upstream skill content.
 - **`pick-ui-library`: frontmatter line `disable-model-invocation: true` removed.** Reason: compatibility. The flag hides the skill from the model in Claude Code, OpenCode and Antigravity, and no harness offers a supported setting to override it.
 
 | Skill | Adaptation | Upstream tree |
@@ -83,15 +90,16 @@ Thirteen vendored skills (four design skills and the nine TStack skills) differ 
 | emil-design-eng | LICENSE added | `8086a08e5ebde316c4b9226764f1f2196e1869fa` |
 | pick-ui-library | LICENSE added; `disable-model-invocation: true` removed (line 4) | `334d4ea8c0e85462389925d88ffd513b8de7ae62` |
 | scroll-craft | LICENSE added | `1093fb06f2978f2e366a25945a27d0220e377735` |
-| babysit-pr | LICENSE added (MIT notice must accompany copies) | `7b4e3e4e0f8b53a1fd049d6a27d5f998395ace52` |
-| council | LICENSE added (MIT notice must accompany copies) | `797e3657df1f2bf919211fce88862dafd3b5eabb` |
-| file-pr | LICENSE added (MIT notice must accompany copies) | `04b5dff2274053132e131912257c82c4d8141dd0` |
-| full-send | LICENSE added (MIT notice must accompany copies) | `de21961fbb3f6892ab4ea1fb2b58e0f95debec87` |
-| full-stop | LICENSE added (MIT notice must accompany copies) | `16f14dba1ab91a1f7fbcce387b6b96cdd15fc4f5` |
-| leaving-pr-comments | LICENSE added (MIT notice must accompany copies) | `3905d758fb70b4e660038456f86ac02343a3dedf` |
-| modernize | LICENSE added (MIT notice must accompany copies) | `149f54a0835d2da770b564eb8624f1e3618a33a7` |
-| sol-loop | LICENSE added (MIT notice must accompany copies) | `9d2b1c1b00bf54e1b4e6e6243aec6d39037ce624` |
+| babysit-pr | LICENSE added (MIT notice must accompany copies) | `0ca84e22a287f5e7e80800f45f1fbb1ae8621688` |
+| council | LICENSE added (MIT notice must accompany copies) | `a1755cc3dd5552089d6f57e63bca1a884b0f4da1` |
+| file-pr | LICENSE added (MIT notice must accompany copies) | `41776bef25932b4327776d5da94c0989f31dc63f` |
+| full-send | LICENSE added (MIT notice must accompany copies) | `587876e9f070885b28ca1d89239068a82d978ed8` |
+| full-stop | LICENSE added (MIT notice must accompany copies) | `d6c9563e122ce8f0f5dc0f2582480236f8019100` |
+| leaving-pr-comments | LICENSE added (MIT notice must accompany copies) | `676a9387a6b4a9e0d3ac2ed0eca3e86fe97598c0` |
+| modernize | LICENSE added (MIT notice must accompany copies) | `270a6d4356e0150a81d595023b9f5a5951ced560` |
+| sol-loop | LICENSE added (MIT notice must accompany copies) | `1e5b5a3b5469af92676b2aa711933664848ce470` |
 | takeover | LICENSE added (MIT notice must accompany copies) | `54cfa8d25b9a356cc826daa964979e8cdce377ad` |
+| catch-up | ValKhana adaptation of upstream `catch-up` at the pinned commit (rewritten for ValKhana; `LICENSE` added). Upstream tree recorded for traceability; CI checks the `LICENSE` twin only. Credits PStack ideas (see "PStack"). | `eb913f41edd594e313908dfe787d76a0bc10082f` |
 
 Traceability: upstream repository, then pinned commit, then upstream tree (this table), then canonical tree (the row in the vendored tables above), then the installed copy. On Windows an unmodified installed copy differs from the canonical tree only by CRLF line endings; the lock entry identifies the source revision, so compare the installed files themselves to confirm their contents.
 
