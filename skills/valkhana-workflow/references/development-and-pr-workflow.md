@@ -49,6 +49,19 @@ Load each skill through the harness before using it. Never modify or re-create a
 - One acceptance criterion per PR.
 - The implementation brief carries its acceptance criteria and any accepted limitations (`L-n`) from the workstream's `POLISH-BACKLOG.md`.
 
+### Self-review before opening a PR
+
+Before the PR is opened, the implementer re-reads its own diff (`git diff origin/main...HEAD`) against the reviewer's checklist. The fixer does the same before each fix push. Check:
+
+- (a) The PR's one acceptance criterion is met. Say how, in one line.
+- (b) Nothing is outside the scope, and the diff is about 400 changed lines or fewer (generated files and lockfiles excluded).
+- (c) No secrets or key-shaped strings. gitleaks scans every commit. Use plain placeholders such as "test-token".
+- (d) Tests are added or updated where behaviour changed. They run on Main pre-PR checks and CI, never on the laptop.
+- (e) Docs and links are updated if a path or heading moved.
+- (f) Full Stop areas are named so the reviewer can flag them: security or authorization policy, infra or credentials, CI workflows, spend.
+
+The result goes in the PR body under a "Self-review" heading, as a short checklist. Self-review does not replace Main pre-PR checks or the independent Opus review.
+
 ## Validation
 
 - Pre-PR checks run on the Main VM with `~/prepr/prepr-check.sh <repo> [base]`. It runs ruff format and check, gitleaks over the branch range, and the root unit tests on a single worker. Two agents at most on Main.

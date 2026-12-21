@@ -37,7 +37,7 @@ Builds use the orchestrator's own model family (Claude). Other families never si
 
 1. Confirm the objective, constraints and acceptance criteria; inspect existing functionality first.
 2. Plan proportionately. Swarm only planned, independent, PR-sized tasks; never debugging, design or infrastructure. A PR is about 400 changed lines (excluding generated files and lockfiles) with one acceptance criterion ([development-and-pr-workflow.md](references/development-and-pr-workflow.md#pr-size-and-briefs)).
-3. Implement in isolated worktrees. Run pre-PR checks on the Main VM.
+3. Implement in isolated worktrees. Self-review the diff before opening a PR ([detail](references/development-and-pr-workflow.md#self-review-before-opening-a-pr)). Run pre-PR checks on the Main VM.
 4. Open the PR with `file-pr`. For changes that deploy to the Hub, Preview then Demo is mandatory; repos with nothing to deploy skip it.
 5. Once the fast `root-checks` job (or the repo's equivalent) has passed on that head, get one exact-head Opus review; fix blocking findings; re-review every new head.
 6. Merge only through the merge gate. Watch CI with `babysit-pr`, then settle the thread.
