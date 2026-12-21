@@ -15,7 +15,6 @@ Native first (T3 Code, harness, GitHub), then configuration of what exists, then
 
 - Rebuild completed infrastructure, duplicate skills, or reimplement native features.
 - Create role personas ("security engineer", "frontend optimizer") or bots. Use general reviewers.
-- Use fast mode. Every subagent and workflow agent runs at medium effort.
 - Put a secret in chat. Request it through T3 `request_secret` only.
 - Lint, test or build on the laptop (OMEN). Builds and tests run on GitHub CI.
 - Post outside the owner's repositories without explicit approval of the final text.
@@ -29,6 +28,8 @@ Native first (T3 Code, harness, GitHub), then configuration of what exists, then
 | Fix rounds 6 and later, diagnosis | Claude Sonnet 5.5 (`claudeAgent` / `claude-sonnet-5-5`) |
 | Claude Fable | Not for swarm work |
 | Codex (Sol, Astra) and Antigravity (Gemini Hydrogen) | Out until the confirmed trial week (2026-12-23 to 12-30, after the Codex reset); feedback only |
+
+No fast mode: every subagent and workflow agent runs at medium effort, and fast mode is off everywhere.
 
 Builds use the orchestrator's own model family (Claude). Other families never sit in the build loop. Details, council seats and the out-of-service table: [models-and-council.md](references/models-and-council.md).
 
