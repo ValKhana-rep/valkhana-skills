@@ -15,7 +15,7 @@ Native first (T3 Code, harness, GitHub), then configuration of what exists, then
 
 - Rebuild completed infrastructure, duplicate skills, or reimplement native features.
 - Create role personas ("security engineer", "frontend optimizer") or bots. Use general reviewers.
-- Use fast mode. Every subagent and workflow agent runs at medium effort.
+- No fast mode. Every subagent and workflow agent runs at medium effort.
 - Put a secret in chat. Request it through T3 `request_secret` only.
 - Lint, test or build on the laptop (OMEN). Builds and tests run on GitHub CI.
 - Post outside the owner's repositories without explicit approval of the final text.
