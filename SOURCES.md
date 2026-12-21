@@ -21,11 +21,13 @@ Each vendored entry is a reviewed upstream skill folder, pinned to an approved u
 | sol-loop | `8e6e15ff8d51deb7b96ddd3d8875c1f8648206ec` | `LICENSE` (added) |
 | takeover | `efa320fe6a24af86ebf0e609be94858744ee415b` | `LICENSE` (added) |
 
-## PStack (ideas credited, no files copied)
+## PStack (ideas credited; five skills adapted)
 
 - Upstream: `harness/pstack` in https://github.com/cursor/plugins at commit `37a77f767cd0a409a746e00bff005f6a9166d218` (the `cursor/plugins` tree at `37a77f76`).
 - Licence: MIT, Copyright (c) 2026 Lauren Tan. The full text is in `third-party/pstack-LICENSE`.
-- Used: three small ideas, rewritten in our own words inside `catch-up` (not copied): the short reply format (ketchup), "verify inherited claims before acting" (session pickup), and the checks before removing a worktree (worktree cleanup). No PStack file is copied into this repository.
+- Used: three small ideas, rewritten in our own words inside `catch-up` (not copied): the short reply format (ketchup), "verify inherited claims before acting" (session pickup), and the checks before removing a worktree (worktree cleanup). No other PStack file is copied.
+- Adapted (not vendored): the five skills `correct`, `create-verification-skill`, `why`, `in-your-own-words` and `benchmark-checklist` are adapted from `pstack/skills/` in https://github.com/cursor/plugins at commit `6e5454d3122958dd6a90e7299668a37cf2440ec3`. They are listed in the adaptations table below. Their `LICENSE` is byte-identical to `third-party/pstack-LICENSE`.
+- Principles: `make-operations-idempotent` and `encode-lessons-in-structure` from the same commit are summarised, not copied, in `valkhana-workflow`.
 
 ## Dammyjay93/interface-design
 
@@ -80,6 +82,7 @@ Each vendored entry is a reviewed upstream skill folder, pinned to an approved u
 Thirteen vendored skills (four design skills and the nine TStack skills) differ from upstream in exactly the ways below. Everything else is byte-identical to upstream, and CI enforces it by rebuilding the upstream tree from HEAD and comparing it with the upstream tree recorded here.
 
 - **`LICENSE` added** to `interface-design`, `emil-design-eng`, `pick-ui-library` and `scroll-craft`, byte-identical to the matching file in `third-party/`, and to all nine TStack skills (`babysit-pr`, `council`, `file-pr`, `full-send`, `full-stop`, `leaving-pr-comments`, `modernize`, `sol-loop`, `takeover`), byte-identical to the root `LICENSE`. Reason: the Skills CLI copies only `skills/<name>/`, and the MIT text requires the notice in all copies or substantial portions of the software.
+- **Five PStack skills (adapted, not vendored):** `correct`, `create-verification-skill`, `why`, `in-your-own-words` and `benchmark-checklist` are ValKhana adaptations of the upstream skills at the pinned PStack commit (see "PStack"). Each keeps the MIT notice as `LICENSE`, byte-identical to `third-party/pstack-LICENSE`, and each header lists its changes. Upstream trees are recorded for traceability; CI checks the `LICENSE` twin only.
 - **`catch-up` (adapted, not vendored):** rewritten for ValKhana (Claude-only, owner-thread list rule, PStack ideas folded in) from the TStack `catch-up` at the pinned commit. It keeps the TStack MIT notice as `LICENSE` (byte-identical to the root `LICENSE`) and is listed here, not in the vendored tables. CI accepts it by this table and checks only its `LICENSE` twin.
 - **TStack: only the notice is added.** The upstream skill content (`SKILL.md` instructions, scripts and other files) and the approved upstream commit `b4260d887cf22bd26617cdf86847138577d46414` are unchanged. The added `LICENSE` is an accompanying distribution notice, not upstream skill content.
 - **`pick-ui-library`: frontmatter line `disable-model-invocation: true` removed.** Reason: compatibility. The flag hides the skill from the model in Claude Code, OpenCode and Antigravity, and no harness offers a supported setting to override it.
@@ -100,6 +103,11 @@ Thirteen vendored skills (four design skills and the nine TStack skills) differ 
 | sol-loop | LICENSE added (MIT notice must accompany copies) | `1e5b5a3b5469af92676b2aa711933664848ce470` |
 | takeover | LICENSE added (MIT notice must accompany copies) | `54cfa8d25b9a356cc826daa964979e8cdce377ad` |
 | catch-up | ValKhana adaptation of upstream `catch-up` at the pinned commit (rewritten for ValKhana; `LICENSE` added). Upstream tree recorded for traceability; CI checks the `LICENSE` twin only. Credits PStack ideas (see "PStack"). | `eb913f41edd594e313908dfe787d76a0bc10082f` |
+| correct | ValKhana adaptation of PStack `correct` at cursor/plugins `6e5454d3122958dd6a90e7299668a37cf2440ec3` (`LICENSE` added; changes in the header). CI checks the `LICENSE` twin only. | `5ebee6f7fe9cd7f97b1c698dbbf4f19ed8c4c5f4` |
+| create-verification-skill | ValKhana adaptation of PStack `create-verification-skill` at `6e5454d3122958dd6a90e7299668a37cf2440ec3` (`LICENSE` added; `references/` kept; changes in the header). CI checks the `LICENSE` twin only. | `5aa2dae2726d09d219397fbbedc1e9500a239d28` |
+| why | ValKhana adaptation of PStack `why` at `6e5454d3122958dd6a90e7299668a37cf2440ec3` (`LICENSE` added; changes in the header). CI checks the `LICENSE` twin only. | `2608dc2d93794dd7060b826b81b6da0be6bc673c` |
+| in-your-own-words | ValKhana adaptation of PStack `in-your-own-words` at `6e5454d3122958dd6a90e7299668a37cf2440ec3` (`LICENSE` added; changes in the header). CI checks the `LICENSE` twin only. | `e5ff93020dd4ed33b80d9df9a235d1945c676a0d` |
+| benchmark-checklist | ValKhana adaptation of PStack `benchmark-checklist` at `6e5454d3122958dd6a90e7299668a37cf2440ec3` (`LICENSE` added; playbook links dropped; changes in the header). CI checks the `LICENSE` twin only. | `95621ebe5e1571f3689186adc741c2de2ab96552` |
 
 Traceability: upstream repository, then pinned commit, then upstream tree (this table), then canonical tree (the row in the vendored tables above), then the installed copy. On Windows an unmodified installed copy differs from the canonical tree only by CRLF line endings; the lock entry identifies the source revision, so compare the installed files themselves to confirm their contents.
 

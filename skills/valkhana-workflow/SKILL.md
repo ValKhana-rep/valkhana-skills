@@ -19,6 +19,21 @@ Native first (T3 Code, harness, GitHub), then configuration of what exists, then
 - Lint, test or build on the laptop (OMEN). Builds and tests run on GitHub CI.
 - Post outside the owner's repositories without explicit approval of the final text.
 
+## Correction, proof and reasoning
+
+Five PStack-derived skills (MIT, see [third-party-notices.md](references/third-party-notices.md)); detail in [development-and-pr-workflow.md](references/development-and-pr-workflow.md#correction-proof-and-reasoning-skills).
+
+- `/correct`: when the owner corrects the same mistake twice, make it impossible (architecture, types, lint, test; docs last). Run it with [`correct`](../correct/SKILL.md).
+- Live lane (planned): a behaviour PR is proven by the running app on its exact head SHA. Green CI alone is not that proof. [`create-verification-skill`](../create-verification-skill/SKILL.md) builds the drive skill.
+- [`in-your-own-words`](../in-your-own-words/SKILL.md): restate the owner's goal before delegating non-trivial work.
+- [`why`](../why/SKILL.md): read the record before changing existing behaviour.
+- [`benchmark-checklist`](../benchmark-checklist/SKILL.md): run its seven questions before reporting any speed or time number.
+
+Two principles that apply everywhere:
+
+- **Make operations idempotent.** A state-changing step must reach the right state however many times it runs or wherever a previous run stopped. Read the current state, apply only the difference, and write to a temporary path before renaming.
+- **Encode lessons in structure.** When the same instruction or correction comes up twice, make it a lint, type, check or script. More prose is the symptom, not the fix.
+
 ## Roster (Claude-only while Codex and Antigravity are out)
 
 | Role | Model (T3 provider / id) |

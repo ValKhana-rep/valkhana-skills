@@ -42,6 +42,17 @@ Load each skill through the harness before using it. Never modify or re-create a
 | `sol-loop` | Not used in builds. While other families are feedback-only, Sol output is feedback after the work is done, never inside the build loop |
 | `catch-up` | Stale thread: DROP or CONTINUE |
 | `modernize` | Situational; load only when relevant |
+| `correct`, `create-verification-skill`, `why`, `in-your-own-words`, `benchmark-checklist` | PStack-derived; see [Correction, proof and reasoning skills](#correction-proof-and-reasoning-skills) |
+
+## Correction, proof and reasoning skills
+
+- **`correct`.** Trigger: the owner corrects the same mistake a second time. Fix the class at the highest level that works (architecture, then types, then a lint whose error names the fix, then a test, docs last). Each class is one PR of about 400 changed lines or fewer, and each new check must fail on a real past mistake (cite the PR and SHA). Exceptions need the owner's approval. CI workflows, merge gates and rulesets are Full Stop areas.
+- **Live lane (planned, Phase 2).** A PR that changes behaviour gets proof from the running app on its exact head SHA: an artifact plus one `EVIDENCE <sha> <scenario> PASS|FAIL` comment. The first scenario is the Azure Haven booking with a retry that must not duplicate. `create-verification-skill` builds the repo's verify skill and its feature map. Until the lane exists, state in the PR that the behaviour was not run live.
+- **`in-your-own-words`.** Trigger: before delegating non-trivial work. Put the restated goal, problem, done-state and out-of-scope items at the top of the brief.
+- **`why`.** Trigger: before changing existing behaviour. Read the commits and PR discussions that introduced it (`git log -S`, `git blame`, `gh pr view --comments`). If the record gives a reason, the change must address it or say why it no longer applies.
+- **`benchmark-checklist`.** Trigger: before reporting any speed or time number, in a PR, a comment or to the owner. Measure on the Main VM or in CI, not the laptop. A number with no run count, range and limiter is inconclusive.
+- **Make operations idempotent.** Design each state-changing step to converge to the correct state however many times it runs. Derive each step from the state that exists, not from what the last run meant to do. Anything a run leaves behind (a lock, a temp file, a claimed job) must be recognizable as stale by the next run.
+- **Encode lessons in structure.** If a lesson can be enforced by a lint, type, check or script, do that instead of adding a rule to prose. Keep prose only for judgment calls, and give it an example of the failure.
 
 ## PR size and briefs
 
