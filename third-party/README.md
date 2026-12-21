@@ -1,6 +1,6 @@
 # Third-party licence texts
 
-Verbatim copies of the root `LICENSE` of each upstream, taken from the pinned commit. The `pstack-LICENSE` copy has LF line endings where upstream has CRLF; the text is otherwise identical. Details are in [`SOURCES.md`](../SOURCES.md).
+Verbatim copies of the root `LICENSE` of each upstream, taken from the pinned commit. Details are in [`SOURCES.md`](../SOURCES.md).
 
 | File | Skill folders | Upstream | Commit |
 |---|---|---|---|
