@@ -70,7 +70,7 @@ Put in one message: PR or branch, full head SHA, what changed since the last hea
 
 ## Deployment window
 
-- **Written runbook, approved before the start.** It holds exact inputs, the check after each step, a rollback for each phase, and a list of open points. The coordinator reads all of it, scripts included.
+- **Written runbook. The owner approves the window before it starts.** The coordinator approves the runbook within that decision. It holds exact inputs, the check after each step, a rollback for each phase, and a list of open points. The coordinator reads all of it, scripts included.
 - **Freeze the commit** when the image build starts. Later merges wait for the next window.
 - **Backups right before the start**, copied off the volume, with a restore already tested on a scratch site.
 - **Read-only evidence script** before and after each phase, so that a difference is visible. It prints names, counts and hashes, never values.

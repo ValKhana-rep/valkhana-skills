@@ -22,7 +22,7 @@ Rules:
 - Record each verdict as ONE PR comment: `PASS|FAIL <sha> round N — <one-line reason>`. Follow the leaving-pr-comments style: no secrets, IPs, hostnames or private paths. GitHub does not enforce AI approvals, so this comment is the record.
 - The implementing model never reviews its own change. A reviewer works from the diff, not from another reviewer's findings.
 
-Evidence for the rules: 1 of 31 Opus reviews approved on the first round before the self-review and pre-PR checks existed. From 2026-12-19 to 12-22 it was 17 of 20 merged PRs.
+Evidence for the rules: 1 of 31 Opus reviews approved on the first round before the self-review and pre-PR checks existed. From 2026-12-19 to 12-22 it was 17 of the 20 merged PRs that have a recorded review.
 
 ## Merge gate
 
@@ -30,11 +30,12 @@ A PR is merge-ready only when all of these hold on the same head SHA:
 
 1. One Opus review returns PASS on that head. The Opus review is the gate at all times. External models never replace it.
 2. Required CI is green. CI checks run on GitHub; no laptop check counts.
-3. For a change that deploys to the Hub, Preview and Demo evidence is attached for the same head (see [development-and-pr-workflow.md](development-and-pr-workflow.md)). Two exceptions: repositories with nothing to deploy, and repositories whose project profile says that merged changes deploy together in an approved window. In the second case the PR says what was not run live, and the evidence belongs to the window (see [coordination.md](coordination.md#deployment-window)).
+3. For a change that deploys to an environment in the project profile, Preview and Demo evidence is attached for the same head (see [development-and-pr-workflow.md](development-and-pr-workflow.md)). Two exceptions: repositories with nothing to deploy, and repositories whose project profile records the owner's decision (date and words) that merged changes deploy together in an owner-approved window. In the second case nothing merged deploys before that window, the PR says what was not run live, and the window's Preview and Demo evidence covers the frozen commit (see [coordination.md](coordination.md#deployment-window)). An agent never adds this exception on its own.
 4. No blocking finding is open, and no owner decision is open.
 5. The repository's merge policy is satisfied: `full-stop` (owner merges) unless the repository's AGENTS.md or CLAUDE.md authorizes `full-send` within stated conditions.
 6. No SOL HOLD is open on the head. A SOL HOLD exists only when the coordinator has confirmed a serious Sol finding in the code, and it clears only when that finding is fixed on this head.
 7. Where a security file is touched, a security clearance exists for this exact head: `SOL CLEAR #<n> at <full sha>` from the coordinator.
+8. Where a Full Stop path in the project profile is touched, `FULL STOP OK #<n> at <full sha>` exists for this head and quotes the owner's approval.
 
 External models add feedback only, after the work is done, except the Sol gate on sensitive PRs below.
 
@@ -50,15 +51,15 @@ A PR is sensitive if it touches permissions or logins, customer data, booking or
 - Only a SERIOUS finding that the coordinator has CONFIRMED in the code holds a PR. Unconfirmed or minor findings never hold a PR; they follow the normal rules in [Findings that do not block](#findings-that-do-not-block).
 - A held PR stays held until the finding is fixed on the head being merged.
 - Fallback: if Sol is unavailable or over budget, a sensitive PR goes on without it, and the report says so. This fallback does not apply to the security-file stop below.
-- Every later push is reported to the coordinator, also when the review loop made it. For a security or Full Stop file the clearance always needs the new head, even after a formatting change. Other test-, docs- or changelog-only pushes need no new Sol run.
+- Every later push is reported to the coordinator, also when the review loop made it. A new product-code head on a sensitive PR needs a new `SOL CLEAR` for that head; whether Sol runs again is the coordinator's choice. A security or Full Stop file always needs the clearance on the new head, even after a formatting change. Other test-, docs- or changelog-only pushes need neither.
 - Owner escalation: the coordinator asks the owner when (a) a security-file change widens access for any person or AI, (b) a serious problem remains after 2 rounds, or (c) the coordinator is unsure. The 2-round limit covers only fixes started from Sol findings. The normal Opus loop keeps its own round rules (Haiku rounds 1-5, Sonnet from round 6).
 - The Sol gate is permanent (owner decision 2026-12-22). Sol stays at low effort and read-only.
 
 ### Security-file stop
 
-When a head touches a security file, the PR loop asks `Security check: coordinator clearance needed` before review starts. A security file is any path matching the loop's `SECURITY_RE` pattern, tested on the raw filename and the previous filename. It matches guard, access, boundary, verification and confirmation Python files, `hooks.py`, `journal.py`, `flow_verified.py` and `spend.py`, and any path containing token, capability, redact, mask, security, policy, session or the AI confirmation and verification-challenge doctypes. Files under `tests/` or `test/` and `*.md` files are skipped. A missing or invalid file list also asks. The only clearance is `SOL CLEAR #<n> at <full sha>` for that exact head; it does not carry to a later head. The stop always needs that clearance. If Sol is skipped (over budget), the coordinator's own read of the change still gives it, and the report says Sol was skipped. This stop is separate from Full Stop: a PR on both lists needs both answers.
+When a head touches a security file, the PR loop asks `Security check: coordinator clearance needed` before review starts. The project profile lists the security files and any exemptions. The loop checks the current and the previous filename. A missing profile list, or a missing or invalid list of changed files, also asks. The only clearance is `SOL CLEAR #<n> at <full sha>` for that exact head; it does not carry to a later head. The stop always needs that clearance. If Sol is skipped (over budget), the coordinator's own read of the change still gives it, and the report says Sol was skipped. This stop is separate from Full Stop: a PR on both lists needs both answers.
 
-The strings are `SOL CLEAR #<n> at <full sha>` and `FULL STOP OK #<n> at <full sha>`. The second one quotes the owner approval it rests on. The coordinator sends both directly to the thread that runs the loop. The pattern above belongs to the first project; another repository lists its own security files in its project profile. The rules for giving, asking and withdrawing a clearance are in [coordination.md](coordination.md#clearances).
+The strings are `SOL CLEAR #<n> at <full sha>` and `FULL STOP OK #<n> at <full sha>`. The second one quotes the owner approval it rests on. The coordinator sends both directly to the thread that runs the loop. The rules for giving, asking and withdrawing a clearance are in [coordination.md](coordination.md#clearances).
 
 ## Review triggers
 

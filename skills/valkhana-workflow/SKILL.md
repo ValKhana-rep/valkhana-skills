@@ -60,7 +60,7 @@ Builds use the orchestrator's own model family (Claude). Other families never si
 1. Confirm the objective, constraints and acceptance criteria; inspect existing functionality first.
 2. Plan proportionately. Swarm only planned, independent, PR-sized tasks; never debugging, design or infrastructure. A PR is about 400 changed lines (excluding generated files and lockfiles) with one acceptance criterion ([development-and-pr-workflow.md](references/development-and-pr-workflow.md#pr-size-and-briefs)).
 3. Implement in isolated worktrees. Self-review the diff before opening a PR ([detail](references/development-and-pr-workflow.md#self-review-before-opening-a-pr)). Run pre-PR checks on the Main VM.
-4. Open the PR with `file-pr`. For changes that deploy to the Hub, Preview then Demo is mandatory; repos with nothing to deploy skip it, and a project profile may move it to an approved deployment window.
+4. Open the PR with `file-pr`. For changes that deploy, Preview then Demo is mandatory. Repos with nothing to deploy skip it. Only a recorded owner decision moves it to a deployment window.
 5. Once the fast `root-checks` job (or the repo's equivalent) has passed on that head, get one exact-head Opus review; fix blocking findings; re-review every new head.
 6. Merge only through the merge gate. Watch CI with `babysit-pr`, then settle the thread.
 7. Reviews are event-driven (PR opened or updated, milestone, real decision), never timer-driven: no fixed six-hour council, no twelve-hour audit.
@@ -91,7 +91,7 @@ Mechanics, the merge lane and the PR sweep: [review-and-merge.md](references/rev
 
 ## Machine rule
 
-The laptop (OMEN) runs no lint, tests or builds. Pre-PR checks run on the Main VM (`~/prepr/prepr-check.sh <repo> [base]`) with at most three agents there. It runs before a PR opens, before each push to an open PR, and before you ask for a clearance. Builds and tests run on GitHub CI.
+The laptop (OMEN) runs no lint, tests or builds. Pre-PR checks run on the Main VM with the project's pre-PR command (in its profile), with at most three agents there, two after any out-of-memory kill. The command runs before a PR opens, before each push to an open PR, and before you ask for a clearance. Builds and tests run on GitHub CI.
 
 Load skills through the harness; the skill table is in [development-and-pr-workflow.md](references/development-and-pr-workflow.md#skills-used). For UI or design work, load `valkhana-design` first.
 

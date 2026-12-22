@@ -32,7 +32,7 @@ Without the durable loop, use the manual lane: one exact-head review delegate, t
    - one final gate job that needs every other job and fails unless each one is `success`. Only this job is required;
    - generates its test list automatically, not from a shared hand-edited file;
    - no path filter on `pull_request` or `merge_group`;
-   - with a merge queue, no full run on push to the default branch. The queue already tested that exact SHA. Keep a push run only for the files that key the caches;
+   - with a merge queue, no full run on push to the default branch. The queue already tested that exact SHA. If a cache needs it, keep a push run that is path-filtered to the lockfiles and other cache-key files;
    - superseded PR runs are cancelled; merge queue runs never are.
 3. Set the repository and its ruleset as in [GitHub settings](#github-settings).
 4. Extend the existing GitHub App's repository access where needed (owner action in the GitHub App installation settings).
@@ -59,10 +59,10 @@ Repository instructions must stand alone for repository-specific requirements (n
 | Allow auto-merge | On with a merge queue | `gh pr merge` cannot enqueue without it |
 | Merge methods | Squash only; delete branches on merge | One commit per PR |
 | Secret scanning and push protection | On | Catches a key before it is public |
-| Code scanning | Default setup | Runs on the default branch too; its alerts need someone who may dismiss them |
+| Code scanning | Default setup | Runs on the default branch too; the project profile names who may dismiss its alerts |
 | Two-factor for the organization | Required | Owner action |
 
-A repository with few PRs can leave the queue off. Then a PR that is behind needs a clean merge of the base. If the PR's own diff is identical and the merge adds only the base, a delta review of the new head is enough and the coordinator's earlier clearance carries over. This does not apply to security or Full Stop files.
+A repository with few PRs can leave the queue off. Then a PR that is behind needs a clean merge of the base, and a delta review of the new head is enough. The coordinator compares the PR's own patch before and after (`git range-diff <old-base>..<old-head> <new-base>..<new-head>`, or the two diffs against the base). If the patch is unchanged, the coordinator sends a new clearance for the new head without a new Sol run. A clearance never carries over by itself. Security and Full Stop files always need a full new look.
 
 ## Project profile
 
@@ -78,6 +78,8 @@ Put this table in `AGENTS.md`. The shared rules read their project values from i
 | Full Stop paths | `.github/`, `deploy/`, `AGENTS.md`, `SECURITY.md`, credentials and roles |
 | Sensitive areas (external review before merge) | customer data, booking writes, staff handoff, what the AI may do, public endpoints |
 | Environments | Preview, Demo, and what is made by hand on each |
+| Deployment mode | per PR; or window (the owner's decision, words and date) |
+| Who may dismiss code-scanning alerts | the owner; agents never do |
 | Spend rules | which services may cost money, and the cap |
 | Parked by the owner | items nobody raises again until the owner does |
 
@@ -87,10 +89,10 @@ Do this once with small, disposable PRs. Close them afterwards; do not merge the
 
 1. A documents-only PR goes through the pre-PR check, CI, review and merge.
 2. A PR with a failing test is refused by the gate job.
-3. A PR with a fake, clearly invalid key pattern in a disposable branch is stopped by the secret scan.
-4. A PR that touches a Full Stop path is not merged without the coordinator's answer.
+3. The secret scan stops a test string. Use a pattern that only a test rule of this project matches, never the format of a real provider's key, and do not bypass push protection. Record which control stopped it.
+4. A PR that touches a Full Stop path is not merged without `FULL STOP OK #<n> at <full sha>` that quotes the owner's approval.
 5. A push after a PASS makes that PASS stale.
-6. The agent credential can open, comment on, merge and re-run, and can do nothing outside its repositories.
+6. The agent credential can open, comment on, merge and re-run. Check its scope by reading its repository list. Never try a write outside it.
 7. If the project deploys: a backup is restored on a scratch site.
 
 Record the date and results in the repository. A failed point is fixed before real work starts.

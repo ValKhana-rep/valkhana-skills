@@ -51,7 +51,7 @@ The Wave 17 custom update framework, Policy A, pilot-v6 on Main, the pinned root
 | Idle CI slot while finished work waits | Not measured | 0 |
 | Runs cancelled because too many PRs started at once | 27 of 66 PR runs on 12-21 and 12-22, some of them normal superseded runs | Only superseded runs |
 
-Measured 2026-12-19 to 12-22 (23 merged PRs in the first project): first-round approval 17 of 20 reviewed, median open to merge 1.3 hours, about 28 minutes per successful merge queue run.
+Measured 2026-12-19 to 12-22 (23 merged PRs in the first project): first-round approval 17 of the 20 that have a recorded review, median open to merge 1.3 hours, about 28 minutes per successful merge queue run.
 
 Review these weekly. If opened:finished drifts above 1:1, stop spawning new work and clear the merge lane first (see [review-and-merge.md](review-and-merge.md#merge-lane)).
 

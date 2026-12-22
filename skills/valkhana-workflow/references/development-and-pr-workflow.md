@@ -81,13 +81,13 @@ The implementer's result goes in the PR body under a "Self-review" heading, as a
 - The pre-PR command must mirror the fast CI job completely, sub-projects with their own configuration included. A folder that neither runs on is never checked: find such gaps and list them.
 - Run it before a PR opens, before each push to an open PR, and before asking for a clearance.
 - The laptop runs none of these. It also runs no single test file and no one-line script such as `node -e`. Builds and tests run on GitHub CI, which is public and unlimited.
-- Changes that deploy to the Hub attach Preview and Demo evidence under a heading named "Validation" in the PR body (see below).
+- Changes that deploy attach Preview and Demo evidence under a heading named "Validation" in the PR body (see below).
 
 ## Preview and Demo
 
-Scope: mandatory for any change that deploys to the Hub (Preview first, then Demo). Not applicable to repositories with nothing to deploy, such as this skills repository. Record both results under the PR's "Validation" heading, with the head SHA each one ran on. A Preview result on an older head does not count for Demo.
+Scope: mandatory for any change that deploys to an environment in the project profile, such as the Hub (Preview first, then Demo). Not applicable to repositories with nothing to deploy, such as this skills repository. Record both results under the PR's "Validation" heading, with the head SHA each one ran on. A Preview result on an older head does not count for Demo.
 
-A repository may deploy merged changes together in an approved window instead. Then the project profile says so, each PR states what was not run live, and the window has its own runbook and evidence: [coordination.md](coordination.md#deployment-window).
+The owner may decide that a repository deploys merged changes together in a window instead. The project profile then records that decision with its date. Each PR states what was not run live, and the window has its own runbook and evidence: [coordination.md](coordination.md#deployment-window). Without a recorded owner decision, every deploying PR needs its own evidence.
 
 ## Workflow rules
 
