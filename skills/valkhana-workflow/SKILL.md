@@ -21,20 +21,21 @@ Native first (T3 Code, harness, GitHub), then configuration of what exists, then
 
 ## Correction, proof and reasoning
 
-Five PStack-derived skills (MIT, see [third-party-notices.md](references/third-party-notices.md)); detail in [development-and-pr-workflow.md](references/development-and-pr-workflow.md#correction-proof-and-reasoning-skills).
+Six PStack-derived skills (MIT, see [third-party-notices.md](references/third-party-notices.md)); detail in [development-and-pr-workflow.md](references/development-and-pr-workflow.md#correction-proof-and-reasoning-skills). All six are owner-invoked (`disable-model-invocation: true`): the owner runs them by name, and an agent reads the linked SKILL.md when a task names one.
 
 - `/correct`: when the owner corrects the same mistake twice, make it impossible (architecture, types, lint, test; docs last). Run it with [`correct`](../correct/SKILL.md).
-- Live lane (planned): a behaviour PR is proven by the running app on its exact head SHA. Green CI alone is not that proof. [`create-verification-skill`](../create-verification-skill/SKILL.md) builds the drive skill.
+- Live lane: the ACC lane runs the AH-04 booking-plus-retry scenario on a PR's exact head and posts its evidence as the commit status `acc-lane/evidence` and one EVIDENCE comment per PR, edited in place with a History table. It is not a required check. A PR whose behaviour the lane does not cover, or a repo with no lane, states in the PR that the behaviour was not run live. Green CI alone is not that proof. [`create-verification-skill`](../create-verification-skill/SKILL.md) builds the drive skill.
 - [`in-your-own-words`](../in-your-own-words/SKILL.md): restate the owner's goal before delegating non-trivial work.
 - [`why`](../why/SKILL.md): read the record before changing existing behaviour.
 - [`benchmark-checklist`](../benchmark-checklist/SKILL.md): run its seven questions before reporting any speed or time number.
+- [`blast-radius`](../blast-radius/SKILL.md): before merging a change to shared booking, retry or idempotency, or permission code. Not for every PR; its proof runs in CI or on the Main VM, never on the laptop.
 
 Two principles that apply everywhere:
 
 - **Make operations idempotent.** A state-changing step must reach the right state however many times it runs or wherever a previous run stopped. Read the current state, apply only the difference, and write to a temporary path before renaming.
 - **Encode lessons in structure.** When the same instruction or correction comes up twice, make it a lint, type, check or script. More prose is the symptom, not the fix.
 
-## Roster (Claude-only while Codex and Antigravity are out)
+## Roster (Claude builds; external models give feedback only)
 
 | Role | Model (T3 provider / id) |
 |---|---|
@@ -42,9 +43,11 @@ Two principles that apply everywhere:
 | Implementation, fixes (rounds 1-5), research, docs | Claude Haiku 5.5 (`claudeAgent` / `claude-haiku-5-5`) |
 | Fix rounds 6 and later, diagnosis | Claude Sonnet 5.5 (`claudeAgent` / `claude-sonnet-5-5`) |
 | Claude Fable | Not for swarm work |
-| Codex (Sol, Astra) and Antigravity (Gemini Hydrogen) | Out until the confirmed trial week (2026-12-23 to 12-30, after the Codex reset); feedback only |
+| Codex Sol 6.2 (`codex` / `gpt-6.2-sol`), security and code bugs, read-only, low effort | Trial since 2026-12-22, feedback only, except the sensitive-PR Sol gate. The trial ends 2026-12-30 unless the owner renews it |
+| Codex Astra and Antigravity Gemini Hydrogen | Not active. They return only if the owner says so |
+| Antigravity Gemini Helium (`antigravity` / `gemini-helium`), performance and code-health scout, read-only, low effort | Ask the owner first until Antigravity usage resets; after that, at most 2 checks a week, until 2026-12-30 unless the owner renews it. It never holds a merge |
 
-No fast mode: every subagent and workflow agent runs at medium effort, and fast mode is off everywhere.
+No fast mode: every subagent and workflow agent runs at medium effort, except the external scouts (Sol and Helium), which run at low. Fast mode is off everywhere.
 
 Builds use the orchestrator's own model family (Claude). Other families never sit in the build loop. Details, council seats and the out-of-service table: [models-and-council.md](references/models-and-council.md).
 
@@ -73,7 +76,8 @@ Evidence and the weekly metrics: [models-and-council.md](references/models-and-c
 - Required CI is green on that head, no blocking finding is open, and no owner decision is open.
 - Never `--admin` by default. Batch admin merges need the owner's explicit approval of that batch.
 - Repository policy decides `full-stop` (owner merges) or `full-send`. Absent or ambiguous policy means `full-stop`.
-- External models give feedback only, after the work is done. They never block a merge.
+- External models give feedback only, after the work is done, and never block a merge on their own. The one exception: only a SERIOUS Sol finding that the coordinator has CONFIRMED in the code holds a sensitive PR, and only until it is fixed on the head being merged. Unconfirmed or minor findings never hold a PR.
+- Sensitive PRs (permissions or logins, customer data, booking or ticket writes, staff handoff, what the AI may do, or anything reachable from outside) wait for the coordinator's `SOL CLEAR` before review starts. The coordinator gives that answer after Sol's review, and the loop waits for it because the loop merges by itself. A head that touches a security file also needs the coordinator's `SOL CLEAR #<n> at <full sha>`. Both rules are in [review-and-merge.md](references/review-and-merge.md#sol-gate-on-sensitive-prs).
 - Record each verdict as one PR comment: `PASS|FAIL <sha> round N — <one-line reason>`.
 - Merge-queue repos: BEHIND is never a reason to rebase; rebase only on DIRTY/conflict. This overrides the vendored babysit-pr, full-send and full-stop instructions.
 

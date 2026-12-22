@@ -21,7 +21,7 @@ The orchestrator (Claude Opus 5.5) works in one native T3 thread per workstream.
 | 7 | Diagnosis | Sonnet; never swarm debugging |
 | 8 | Parallel work | `delegate_task` with `isolation:"worktree"`; 1 swarm per thread |
 | 9 | Pre-PR checks | Main VM `~/prepr/prepr-check.sh <repo> [base]`; see Validation below |
-| 10 | Open the PR | `file-pr`; `pull_request_create`; `link_pull_request` |
+| 10 | Open the PR | Self-review first ([detail](#self-review-before-opening-a-pr)); `file-pr`; `pull_request_create`; `link_pull_request` |
 | 11 | Preview, then Demo | See Preview and Demo below |
 | 12 | Exact-head Opus review | Start only after the fast `root-checks` job (or the repo's equivalent) has passed on that head. One `delegate_task` review; `pull_request_read` with `include: ["diff"]` pinned to the head. Brief rules: [review-and-merge.md](review-and-merge.md#reviewer-brief) |
 | 13 | Resolve findings | Implementer fixes; `pull_request_respond` or `leaving-pr-comments` for threads |
@@ -42,12 +42,13 @@ Load each skill through the harness before using it. Never modify or re-create a
 | `sol-loop` | Not used in builds. While other families are feedback-only, Sol output is feedback after the work is done, never inside the build loop |
 | `catch-up` | Stale thread: DROP or CONTINUE |
 | `modernize` | Situational; load only when relevant |
-| `correct`, `create-verification-skill`, `why`, `in-your-own-words`, `benchmark-checklist` | PStack-derived; see [Correction, proof and reasoning skills](#correction-proof-and-reasoning-skills) |
+| `correct`, `create-verification-skill`, `why`, `in-your-own-words`, `benchmark-checklist`, `blast-radius` | PStack-derived; see [Correction, proof and reasoning skills](#correction-proof-and-reasoning-skills) |
 
 ## Correction, proof and reasoning skills
 
-- **`correct`.** Trigger: the owner corrects the same mistake a second time. Fix the class at the highest level that works (architecture, then types, then a lint whose error names the fix, then a test, docs last). Each class is one PR of about 400 changed lines or fewer, and each new check must fail on a real past mistake (cite the PR and SHA). Exceptions need the owner's approval. CI workflows, merge gates and rulesets are Full Stop areas.
-- **Live lane (planned, Phase 2).** A PR that changes behaviour gets proof from the running app on its exact head SHA: an artifact plus one `EVIDENCE <sha> <scenario> PASS|FAIL` comment. The first scenario is the Azure Haven booking with a retry that must not duplicate. `create-verification-skill` builds the repo's verify skill and its feature map. Until the lane exists, state in the PR that the behaviour was not run live.
+- **`correct`.** Trigger: the owner corrects the same mistake a second time. Fix the class at the highest level that works (architecture, then types, then a lint whose error names the fix, then a test, docs last). Each class is one PR of about 400 changed lines or fewer, and each new check must fail on a real past mistake (cite the PR and SHA). Exceptions need the owner's approval. CI workflows, merge gates and rulesets are Full Stop areas (the full list is in [Self-review](#self-review-before-opening-a-pr), item f).
+- **Live lane.** The ACC lane runs the AH-04 scenario (the Azure Haven booking with a retry that must not duplicate) on a PR's exact head SHA and posts its evidence as the commit status `acc-lane/evidence` and one EVIDENCE comment per PR, edited in place with a History table (no artifact). It is not a required check. `create-verification-skill` builds the repo's verify skill and its feature map. A PR that changes the ACC lane (`.github/workflows/acc-lane.yml` or `agent/lane/`) updates `.claude/skills/verify-acc/` in the same PR. For behaviour the lane does not cover, and for repos without a lane, state in the PR that the behaviour was not run live.
+- **`blast-radius`.** Trigger: before merging a change to shared booking code, retry or idempotency code, or permission code. It is not for every PR. It proves the one fact the change is safe because of, by running real code on the Main VM or in CI, never on the laptop.
 - **`in-your-own-words`.** Trigger: before delegating non-trivial work. Put the restated goal, problem, done-state and out-of-scope items at the top of the brief.
 - **`why`.** Trigger: before changing existing behaviour. Read the commits and PR discussions that introduced it (`git log -S`, `git blame`, `gh pr view --comments`). If the record gives a reason, the change must address it or say why it no longer applies.
 - **`benchmark-checklist`.** Trigger: before reporting any speed or time number, in a PR, a comment or to the owner. Measure on the Main VM or in CI, not the laptop. A number with no run count, range and limiter is inconclusive.
@@ -62,7 +63,7 @@ Load each skill through the harness before using it. Never modify or re-create a
 
 ### Self-review before opening a PR
 
-Before the PR is opened, the implementer re-reads its own diff (`git diff origin/main...HEAD`) against the reviewer's checklist. The fixer does the same before each fix push. Check:
+Before the PR is opened, the implementer re-reads its own diff (`git diff origin/<base>...HEAD`, where `<base>` is the PR's base branch, normally `main`) against the reviewer's checklist. The fixer does the same before each fix push, against the same base. Check:
 
 - (a) The PR's one acceptance criterion is met. Say how, in one line.
 - (b) Nothing is outside the scope, and the diff is about 400 changed lines or fewer (generated files and lockfiles excluded).
@@ -71,7 +72,7 @@ Before the PR is opened, the implementer re-reads its own diff (`git diff origin
 - (e) Docs and links are updated if a path or heading moved.
 - (f) Full Stop areas are named so the reviewer can flag them: security or authorization policy, infra or credentials, CI workflows, spend.
 
-The result goes in the PR body under a "Self-review" heading, as a short checklist. Self-review does not replace Main pre-PR checks or the independent Opus review.
+The implementer's result goes in the PR body under a "Self-review" heading, as a short checklist. The fixer records its self-review in that same section of the PR body, updating it before each fix push; it does not post a separate comment. Self-review does not replace Main pre-PR checks or the independent Opus review.
 
 ## Validation
 
@@ -102,7 +103,7 @@ Scope: mandatory for any change that deploys to the Hub (Preview first, then Dem
 - The Opus reviewer works from the diff and the exact head SHA, not from other findings.
 - The implementing model never reviews its own change.
 - Any new commit voids the prior verdict.
-- Only the Opus gate review can block a merge. External feedback never blocks. If the Opus review cannot be completed, see the merge gate in [review-and-merge.md](review-and-merge.md).
+- Only the Opus gate review can block a merge, plus a coordinator-confirmed serious Sol finding on a sensitive PR (see the Sol gate). Other external feedback never blocks. If the Opus review cannot be completed, see the merge gate in [review-and-merge.md](review-and-merge.md).
 - Reviews are event-driven: a PR opened or updated, a milestone, or a real decision. Never on a timer.
 
 ## Native T3 tools

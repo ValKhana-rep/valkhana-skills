@@ -155,7 +155,7 @@ jobs:
             echo "FAIL: no adapted skills parsed from SOURCES.md"; exit 1
           fi
           names=$(awk '{print $1}' <<< "$rows" | LC_ALL=C sort | tr '\n' ' ')
-          expected="babysit-pr benchmark-checklist catch-up correct council create-verification-skill emil-design-eng file-pr full-send full-stop in-your-own-words interface-design leaving-pr-comments modernize pick-ui-library scroll-craft sol-loop takeover why "
+          expected="babysit-pr benchmark-checklist blast-radius catch-up correct council create-verification-skill emil-design-eng file-pr full-send full-stop in-your-own-words interface-design leaving-pr-comments modernize pick-ui-library scroll-craft sol-loop takeover why "
           if [ "$names" != "$expected" ]; then
             echo "FAIL: adapted skills must be exactly: $expected; got: $names"; exit 1
           fi
@@ -168,7 +168,7 @@ jobs:
               interface-design) twin=third-party/interface-design-LICENSE ;;
               emil-design-eng|pick-ui-library) twin=third-party/emilkowalski-skills-LICENSE ;;
               scroll-craft) twin=third-party/scroll-craft-LICENSE ;;
-              correct|create-verification-skill|why|in-your-own-words|benchmark-checklist) twin=third-party/pstack-LICENSE ;;
+              correct|create-verification-skill|why|in-your-own-words|benchmark-checklist|blast-radius) twin=third-party/pstack-LICENSE ;;
               babysit-pr|catch-up|council|file-pr|full-send|full-stop|leaving-pr-comments|modernize|sol-loop|takeover) twin=LICENSE ;;
               *) echo "FAIL: skills/$name has no known adaptation rule"; fail=1; continue ;;
             esac
@@ -181,7 +181,7 @@ jobs:
             if [ "$licmode" != "100644" ]; then
               echo "FAIL: skills/$name/LICENSE has mode $licmode, expected 100644"; fail=1; continue
             fi
-            if [[ "$name" =~ ^(catch-up|correct|create-verification-skill|why|in-your-own-words|benchmark-checklist)$ ]]; then
+            if [[ "$name" =~ ^(catch-up|correct|create-verification-skill|why|in-your-own-words|benchmark-checklist|blast-radius)$ ]]; then
               # ValKhana-rewritten content: the upstream tree is recorded for
               # traceability only, so the rebuild comparison does not apply.
               echo "PASS: skills/$name is ValKhana-adapted (LICENSE checked; rebuild not applicable)"; continue

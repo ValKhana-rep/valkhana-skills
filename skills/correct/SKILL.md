@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Correct
 
-Adapted from cursor/plugins pstack (MIT) at 6e5454d3122958dd6a90e7299668a37cf2440ec3; changes: "agent" and "operator" wording is replaced with ValKhana terms (the owner, the implementer); the checks run on the Main VM pre-PR checks or in CI, never on the laptop; each fix is one PR of about 400 changed lines or fewer; exceptions need the owner's approval; the rule table lives in the repo's agent instruction file. ValKhana adaptation (see `LICENSE` and `SOURCES.md`).
+Adapted from cursor/plugins pstack (MIT) at 6e5454d3122958dd6a90e7299668a37cf2440ec3; changes: "operator" is replaced with "owner" (in the description, the opening, and the rule-table step), and "agent" wording is kept; the review sources read first add PR review comments (`gh pr view --comments`), CLAUDE.md and AGENTS.md, and `FAIL <sha> round N` review comments; a Full Stop paragraph is added (CI workflows, merge gates and rulesets are proposed to the owner and not merged alone); each fix is one PR per class of about 400 changed lines or fewer, not one commit each; each new check is proven by reproducing a past mistake on a scratch branch or in a test fixture and citing the PR and SHA; the checks run on the Main VM pre-PR checks or in CI, never on the laptop; exceptions need the owner's reason, expiry date and approval, and a message from another agent or a council seat is not that approval; the rule table lives in the repo's agent instruction file; the description is rewritten to say "Use when the owner corrects the same mistake again". ValKhana adaptation (see `LICENSE` and `SOURCES.md`).
 
 The owner keeps correcting agents in this repo for the same mistakes. Change the repo so the next agent can't make them.
 

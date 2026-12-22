@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Benchmark checklist
 
-Adapted from cursor/plugins pstack (MIT) at 6e5454d3122958dd6a90e7299668a37cf2440ec3; changes: the links to the upstream "Perf issue" and "Hillclimb" playbooks are dropped, so the seven questions stand alone; measurements run on the Main VM or in CI, never on the laptop; the report follows the PR body rules (one primary number, the evidence in a linked artifact). ValKhana adaptation (see `LICENSE` and `SOURCES.md`).
+Adapted from cursor/plugins pstack (MIT) at 6e5454d3122958dd6a90e7299668a37cf2440ec3; changes: the "Other perf material" section with the upstream "Perf issue" and "Hillclimb" playbook links is dropped, so the seven questions stand alone; "a hillclimb harness" is removed from the cases that produce a number; "on Linux" is removed from the `strace -c` mention in question 1; "user" is replaced with "owner" (in the body); a bullet is added that measurements run on the Main VM or in CI, never on the laptop; the description is rewritten to say "Use before reporting any speed or time number". ValKhana adaptation (see `LICENSE` and `SOURCES.md`).
 
 Use this when you produce a performance number: a PR's before and after, a regression claim, or a library or config choice. Answer each question with evidence from a run, not a guess about the code.
 

@@ -6,7 +6,7 @@ Back to [SKILL.md](../SKILL.md).
 
 ## Roster and effort
 
-All roles run at **Medium** effort. Fast mode is off everywhere.
+Claude roles run at **Medium** effort. The two external scouts, Sol and Helium, run at **low** effort. Fast mode is off everywhere.
 
 | Role | Model | Harness | T3 provider and model id |
 |---|---|---|---|
@@ -14,21 +14,24 @@ All roles run at **Medium** effort. Fast mode is off everywhere.
 | Implementation, fixes (rounds 1-5), research, docs | Claude Haiku 5.5 | Claude Code | `claudeAgent` / `claude-haiku-5-5` |
 | Fix rounds 6 and later, diagnosis | Claude Sonnet 5.5 | Claude Code | `claudeAgent` / `claude-sonnet-5-5` |
 
-Set effort explicitly to medium in `target.options`. Claude Fable is not used for swarm work.
+Set effort explicitly in `target.options`: medium for the Claude roles, low for Sol and Helium. Claude Fable is not used for swarm work.
 
 ## Out of service, and when it returns
 
-Owner decision 2026-12-18: Claude-only for everything, including reviews and council, until the external-models trial week starts on 2026-12-23 (after the Codex usage reset, 13:18 local). The trial week is confirmed by the owner (2026-12-19) and runs to 2026-12-30.
+After 2026-12-30 the external models (Sol and Helium) stop unless the owner renews them; the security-file stop stays in the loop.
+
+Owner decision 2026-12-18 made the build and review loop Claude-only. The owner changed the trial on 2026-12-22: Sol 6.2 runs at low effort from 2026-12-22 (read-only, security and code bugs). The Sol trial ends 2026-12-30 unless the owner renews it. After that the Sol gate ends with it, and the security-file stop stays in the loop.
 
 | Model | Former seat | Status | Returns |
 |---|---|---|---|
-| Codex GPT-6.2 Sol | PR review, complex escalation | Out (usage limit) | Trial week from 2026-12-23 (confirmed); feedback only |
-| Codex GPT-6.2 Astra | Council, OpenAI seat | Out | Trial week from 2026-12-23 (confirmed); feedback only |
-| Antigravity Gemini 4 Hydrogen | Council, Google seat | Out; removed as an implementer | Trial week from 2026-12-23 (confirmed); feedback only; never an implementer |
+| Codex GPT-6.2 Sol | PR review, complex escalation; security and code bugs | Trial since 2026-12-22, low effort, read-only; feedback only, except the sensitive-PR Sol gate; budget applies | Trial ends 2026-12-30 unless the owner renews it |
+| Codex GPT-6.2 Astra | Council, OpenAI seat | Not active | Only if the owner says so |
+| Antigravity Gemini 4 Hydrogen | Council, Google seat | Not active; never an implementer | Only if the owner says so; feedback only |
+| Antigravity Gemini Helium (`gemini-helium`) | Performance and code-health scout | Read-only, low effort; one area at a time; never holds a merge | Ask the owner first until Antigravity usage resets; after that, at most 2 checks a week, until 2026-12-30 unless the owner renews it |
 
-Gemini Hydrogen is the only Gemini seat name. (History: the former Gemini 4 Neon council seat is retired; do not use that name.)
+Gemini Hydrogen is the only Gemini council seat name. Helium is a scout, not a council seat. (History: the former Gemini 4 Neon council seat is retired; do not use that name.)
 
-During the trial week (from 2026-12-23), these models give feedback after the work is done. They never sit in the build loop and never block a merge. Builds use the orchestrator's own family (Claude).
+During the Sol trial (2026-12-22 to 2026-12-30), Sol gives feedback after the work is done. It never sits in the build loop. Apart from the sensitive-PR Sol gate ([review-and-merge.md](review-and-merge.md#sol-gate-on-sensitive-prs)), where only a coordinator-confirmed serious finding holds a merge, external models never block a merge. Builds use the orchestrator's own family (Claude).
 
 ## Delegation rules
 
@@ -59,8 +62,8 @@ Council is for real decisions and milestones, not routine work. It never substit
 
 - Brief: 5 KB or less. No repository browsing; the brief carries what the council needs.
 - No fixed-interval council (no six-hourly council).
-- Seats while Claude-only (until the trial week starts on 2026-12-23): Claude Opus 5.5 (`claudeAgent` / `claude-opus-5-5`) for the Anthropic perspective, and Claude Sonnet 5.5 (`claudeAgent` / `claude-sonnet-5-5`) for requirements alignment, feasibility and maintainability.
-- From 2026-12-23 (the trial week), GPT Astra and Gemini Hydrogen seats return as feedback seats.
+- Seats: Claude Opus 5.5 (`claudeAgent` / `claude-opus-5-5`) for the Anthropic perspective, and Claude Sonnet 5.5 (`claudeAgent` / `claude-sonnet-5-5`) for requirements alignment, feasibility and maintainability. Sol may join as a feedback seat while its trial runs.
+- GPT Astra and Gemini Hydrogen are not active. They return only if the owner says so.
 - ValKhana runs the council at medium effort. This overrides the vendored `council` skill, which asks for high reasoning effort. This is the only place this override is stated; other files link here.
 - Load the bare `council` skill through the harness. Do not use a plugin variant.
 - A model must not sit on a council that judges work it implemented. Report the conflict and ask the owner.
@@ -68,5 +71,6 @@ Council is for real decisions and milestones, not routine work. It never substit
 ## External usage budget
 
 - Sol: about 12-15 sessions a week, throttled by the weekly percentage shown in the Codex logs.
-- Gemini Hydrogen: a fixed allowance. Stop at the first quota error. T3 cannot show Antigravity quota.
+- Sol: low effort during the trial, read-only.
+- Helium: ask the owner first until Antigravity usage resets; after that, at most 2 checks a week, until 2026-12-30 unless the owner renews it. Stop at the first quota error. T3 cannot show Antigravity quota.
 - Spread external usage across the week. Rotate PR sweeps by what changed.

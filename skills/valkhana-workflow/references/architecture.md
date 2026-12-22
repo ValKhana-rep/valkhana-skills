@@ -29,7 +29,7 @@ Evidence classes:
 | Parallel agent delegation | Operational | Demonstrated (`delegate_task`) | Main, Desktop |
 | Isolated Git worktrees | Available | Demonstrated (`isolation:"worktree"`) | Main, Desktop |
 | AI Council | Available | Demonstrated (multiple councils) | `council` skill and delegation |
-| Exact-head Opus PR review | Operational | Demonstrated | Main; Sol review returns in the confirmed trial week from 2026-12-23 |
+| Exact-head Opus PR review | Operational | Demonstrated | Main; Sol 6.2 (low effort, read-only) trial since 2026-12-22 to 2026-12-30 (feedback only, except the sensitive-PR Sol gate) |
 | Restricted Claude reviewer (`claude-reviewer-ro`) | Verified | Demonstrated: boundary probe G1 passed on 2026-11-28 (exactly 5 tools) | Main only |
 | Native GitHub App integration | Operational on Main | Demonstrated (token renewal, native PR reads, check visibility) | Main; extend access per repository |
 | Native PR creation and management | Available | Demonstrated | Wherever repository access exists |
