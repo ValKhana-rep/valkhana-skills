@@ -21,13 +21,14 @@ Native first (T3 Code, harness, GitHub), then configuration of what exists, then
 
 ## Correction, proof and reasoning
 
-Five PStack-derived skills (MIT, see [third-party-notices.md](references/third-party-notices.md)); detail in [development-and-pr-workflow.md](references/development-and-pr-workflow.md#correction-proof-and-reasoning-skills).
+Six PStack-derived skills (MIT, see [third-party-notices.md](references/third-party-notices.md)); detail in [development-and-pr-workflow.md](references/development-and-pr-workflow.md#correction-proof-and-reasoning-skills). All six are owner-invoked (`disable-model-invocation: true`): the owner runs them by name, and an agent reads the linked SKILL.md when a task names one.
 
 - `/correct`: when the owner corrects the same mistake twice, make it impossible (architecture, types, lint, test; docs last). Run it with [`correct`](../correct/SKILL.md).
 - Live lane (planned): a behaviour PR is proven by the running app on its exact head SHA. Green CI alone is not that proof. [`create-verification-skill`](../create-verification-skill/SKILL.md) builds the drive skill.
 - [`in-your-own-words`](../in-your-own-words/SKILL.md): restate the owner's goal before delegating non-trivial work.
 - [`why`](../why/SKILL.md): read the record before changing existing behaviour.
 - [`benchmark-checklist`](../benchmark-checklist/SKILL.md): run its seven questions before reporting any speed or time number.
+- [`blast-radius`](../blast-radius/SKILL.md): before merging a change to shared booking, retry or idempotency, or permission code. Not for every PR; its proof runs in CI or on the Main VM, never on the laptop.
 
 Two principles that apply everywhere:
 
@@ -42,7 +43,7 @@ Two principles that apply everywhere:
 | Implementation, fixes (rounds 1-5), research, docs | Claude Haiku 5.5 (`claudeAgent` / `claude-haiku-5-5`) |
 | Fix rounds 6 and later, diagnosis | Claude Sonnet 5.5 (`claudeAgent` / `claude-sonnet-5-5`) |
 | Claude Fable | Not for swarm work |
-| Codex (Sol, Astra) and Antigravity (Gemini Hydrogen) | Out until the confirmed trial week (2026-12-23 to 12-30, after the Codex reset); feedback only |
+| Codex (Sol, Astra) and Antigravity (Gemini Hydrogen) | Out until the confirmed trial week (2026-12-23 to 2026-12-30, after the Codex usage reset); feedback only, except the Sol gate on sensitive PRs. After 2026-12-30 the external models stop unless the owner renews them |
 
 No fast mode: every subagent and workflow agent runs at medium effort, and fast mode is off everywhere.
 
@@ -73,7 +74,8 @@ Evidence and the weekly metrics: [models-and-council.md](references/models-and-c
 - Required CI is green on that head, no blocking finding is open, and no owner decision is open.
 - Never `--admin` by default. Batch admin merges need the owner's explicit approval of that batch.
 - Repository policy decides `full-stop` (owner merges) or `full-send`. Absent or ambiguous policy means `full-stop`.
-- External models give feedback only, after the work is done. They never block a merge.
+- External models give feedback only, after the work is done. They never block a merge, except the Sol gate on sensitive PRs below.
+- Sensitive PRs (permissions or logins, customer data, booking or ticket writes, staff handoff, what the AI may do, or anything reachable from outside) wait for Sol's `SOL CLEAR` before review starts. A head that touches a security file also needs the coordinator's `SOL CLEAR #<n> at <full sha>`. Both rules are in [review-and-merge.md](references/review-and-merge.md#sol-gate-on-sensitive-prs).
 - Record each verdict as one PR comment: `PASS|FAIL <sha> round N — <one-line reason>`.
 - Merge-queue repos: BEHIND is never a reason to rebase; rebase only on DIRTY/conflict. This overrides the vendored babysit-pr, full-send and full-stop instructions.
 

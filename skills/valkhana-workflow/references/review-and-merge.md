@@ -28,15 +28,28 @@ Evidence for the rules: 1 of 31 Opus PR reviews approved on the first round. The
 
 A PR is merge-ready only when all of these hold on the same head SHA:
 
-1. One Opus review returns PASS on that head (the Claude-only rule, in force until the trial week starts on 2026-12-23).
+1. One Opus review returns PASS on that head. The Opus review is the gate before, during and after the external-models trial week (2026-12-23 to 2026-12-30).
 2. Required CI is green. CI checks run on GitHub; no laptop check counts.
 3. For a change that deploys to the Hub, Preview and Demo evidence is attached for the same head (see [development-and-pr-workflow.md](development-and-pr-workflow.md)). Repositories with nothing to deploy, such as this skills repository, skip this item.
 4. No blocking finding is open, and no owner decision is open.
 5. The repository's merge policy is satisfied: `full-stop` (owner merges) unless the repository's AGENTS.md or CLAUDE.md authorizes `full-send` within stated conditions.
 
-During the confirmed external-models trial week (2026-12-23 to 12-30), the Opus review stays the gate. External models add feedback only, after the work is done.
+During the confirmed external-models trial week (2026-12-23 to 2026-12-30), the Opus review stays the gate. External models add feedback only, after the work is done, except the Sol gate on sensitive PRs below.
 
 If any gate cannot be met, stop and report. Do not substitute a reviewer.
+
+## Sol gate on sensitive PRs
+
+A PR is sensitive if it touches permissions or logins, customer data, booking or ticket writes, staff handoff, what the AI may do, or anything reachable from outside. Docs, wording, test-only and small cleanup PRs are exempt.
+
+- The coordinator gets the PR number, head SHA and changed paths once the draft PR is up and CI has started.
+- No review loop starts until the verdict is `SOL CLEAR` or `SOL HOLD: <finding>`. A `SOL HOLD` keeps the loop from starting until that finding is resolved.
+- A confirmed serious finding pauses the merge until it is resolved on the head being merged.
+- Later pushes that change product code are reported to the coordinator again. Test-, docs- or changelog-only pushes are not.
+
+### Security-file stop
+
+When a head touches a security file, the PR loop asks `Security check: coordinator clearance needed` before review starts. A security file is any path matching the loop's `SECURITY_RE` pattern, tested on the raw filename and the previous filename. It matches guard, access, boundary, verification and confirmation Python files, `hooks.py`, `journal.py`, `flow_verified.py` and `spend.py`, and any path containing token, capability, redact, mask, security, policy, session or the AI confirmation and verification-challenge doctypes. Files under `tests/` or `test/` and `*.md` files are skipped. A missing or invalid file list also asks. The only clearance is `SOL CLEAR #<n> at <full sha>` for that exact head; it does not carry to a later head. This stop is separate from Full Stop: a PR on both lists needs both answers.
 
 ## Review triggers
 
@@ -55,7 +68,7 @@ If any gate cannot be met, stop and report. Do not substitute a reviewer.
 
 - Use the GitHub merge queue where it is enabled. Where it is not, use Update branch, then merge.
 - CI must trigger on `merge_group`, or the queue cannot build.
-- The repository setting "Allow auto-merge" must be on. With a merge queue, `gh pr merge` enqueues the PR through the auto-merge API and fails with "Auto merge is not allowed for this repository" if the setting is off.
+- Where a merge queue is used, the repository setting "Allow auto-merge" must be on. With it, `gh pr merge` enqueues the PR through the auto-merge API, and it fails with "Auto merge is not allowed for this repository" if the setting is off.
 - Fallback if `gh pr merge` cannot enqueue: the GraphQL `enqueuePullRequest` mutation with `expectedHeadOid` set to the reviewed head SHA, which refuses a PR whose head has moved:
 
   ```sh
@@ -106,7 +119,7 @@ The PR sweep is a section of this reference, not a separate skill or bot.
 - Ranks open PRs by win and by risk, separately, and lists what each PR with risk above low needs.
 - Never merges. Full Send already merges PRs that pass the gate; the sweep is feedback only.
 - Sweeps only stalled PRs, open more than 4 hours.
-- Runs only while external models are active (during the trial week, from 2026-12-23). Panel then: Opus plus Sol plus Hydrogen. There are no sweeps during the Claude-only period.
+- Runs only while external models are active (the trial week, 2026-12-23 to 2026-12-30). Panel then: Opus plus Sol plus Hydrogen. There are no sweeps during the Claude-only period. After 2026-12-30 the external models stop unless the owner renews them.
 - Rotate sweeps by what changed, not by a fixed timer.
 
 Output table:
