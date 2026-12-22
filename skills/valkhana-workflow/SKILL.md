@@ -7,6 +7,10 @@ description: ValKhana development coordination and policy layer. Use when starti
 
 Coordination and policy for ValKhana work. It sits over the TStack skills and native T3 Code features and adds no scripts, services or dependencies. This file is the always-loaded core; detail is in `references/`.
 
+## New project
+
+This skill holds the shared rules. The values that differ per project (job names, CI slots, protected paths, environments, spend rules) live in that repository's `AGENTS.md` project profile. Before the first swarm in a new repository, complete [repository-onboarding.md](references/repository-onboarding.md) and its readiness drill.
+
 ## Preference order
 
 Native first (T3 Code, harness, GitHub), then configuration of what exists, then maintained integrations. Custom development needs a demonstrated requirement and explicit owner approval. Check [architecture.md](references/architecture.md) before proposing anything new; add no component the owner did not request.
@@ -16,7 +20,7 @@ Native first (T3 Code, harness, GitHub), then configuration of what exists, then
 - Rebuild completed infrastructure, duplicate skills, or reimplement native features.
 - Create role personas ("security engineer", "frontend optimizer") or bots. Use general reviewers.
 - Put a secret in chat. Request it through T3 `request_secret` only.
-- Lint, test or build on the laptop (OMEN). Builds and tests run on GitHub CI.
+- Lint, test or build on the laptop (OMEN), not even one test file or a `node -e` line. Every brief says so, reviewer briefs too. Builds and tests run on GitHub CI.
 - Post outside the owner's repositories without explicit approval of the final text.
 
 ## Correction, proof and reasoning
@@ -43,7 +47,7 @@ Two principles that apply everywhere:
 | Implementation, fixes (rounds 1-5), research, docs | Claude Haiku 5.5 (`claudeAgent` / `claude-haiku-5-5`) |
 | Fix rounds 6 and later, diagnosis | Claude Sonnet 5.5 (`claudeAgent` / `claude-sonnet-5-5`) |
 | Claude Fable | Not for swarm work |
-| Codex Sol 6.2 (`codex` / `gpt-6.2-sol`), security and code bugs, read-only, low effort | Trial since 2026-12-22, feedback only, except the sensitive-PR Sol gate. The trial ends 2026-12-30 unless the owner renews it |
+| Codex Sol 6.2 (`codex` / `gpt-6.2-sol`), security and code bugs, read-only, low effort | Permanent. Feedback only, except the sensitive-PR Sol gate. At most 50 reviews a week; pause at 50% weekly Codex usage |
 | Codex Astra and Antigravity Gemini Hydrogen | Not active. They return only if the owner says so |
 | Antigravity Gemini Helium (`antigravity` / `gemini-helium`), performance and code-health scout, read-only, low effort | Ask the owner first until Antigravity usage resets; after that, at most 2 checks a week, until 2026-12-30 unless the owner renews it. It never holds a merge |
 
@@ -56,7 +60,7 @@ Builds use the orchestrator's own model family (Claude). Other families never si
 1. Confirm the objective, constraints and acceptance criteria; inspect existing functionality first.
 2. Plan proportionately. Swarm only planned, independent, PR-sized tasks; never debugging, design or infrastructure. A PR is about 400 changed lines (excluding generated files and lockfiles) with one acceptance criterion ([development-and-pr-workflow.md](references/development-and-pr-workflow.md#pr-size-and-briefs)).
 3. Implement in isolated worktrees. Self-review the diff before opening a PR ([detail](references/development-and-pr-workflow.md#self-review-before-opening-a-pr)). Run pre-PR checks on the Main VM.
-4. Open the PR with `file-pr`. For changes that deploy to the Hub, Preview then Demo is mandatory; repos with nothing to deploy skip it.
+4. Open the PR with `file-pr`. For changes that deploy, Preview then Demo is mandatory. Repos with nothing to deploy skip it. Only a recorded owner decision moves it to a deployment window.
 5. Once the fast `root-checks` job (or the repo's equivalent) has passed on that head, get one exact-head Opus review; fix blocking findings; re-review every new head.
 6. Merge only through the merge gate. Watch CI with `babysit-pr`, then settle the thread.
 7. Reviews are event-driven (PR opened or updated, milestone, real decision), never timer-driven: no fixed six-hour council, no twelve-hour audit.
@@ -66,9 +70,10 @@ Step detail, validation, Preview and Demo, workflow rules and thread hygiene: [d
 ## Swarms and capacity
 
 - 1 swarm per thread. Haiku-heavy; never Fable.
+- Runners are the limit, not agents. Each project sets how many PRs may run CI at once. Keep those slots full, and open no more drafts than that.
 - Throughput comes from the merge lane, not more swarms. Keep opened:finished near 1:1; when PRs pile up, stop spawning and clear the lane.
 
-Evidence and the weekly metrics: [models-and-council.md](references/models-and-council.md) and [maintenance-and-limitations.md](references/maintenance-and-limitations.md).
+Several threads on one workstream, clearances and deployment windows: [coordination.md](references/coordination.md). Evidence and the weekly metrics: [models-and-council.md](references/models-and-council.md) and [maintenance-and-limitations.md](references/maintenance-and-limitations.md).
 
 ## Merge gate (core)
 
@@ -78,6 +83,7 @@ Evidence and the weekly metrics: [models-and-council.md](references/models-and-c
 - Repository policy decides `full-stop` (owner merges) or `full-send`. Absent or ambiguous policy means `full-stop`.
 - External models give feedback only, after the work is done, and never block a merge on their own. The one exception: only a SERIOUS Sol finding that the coordinator has CONFIRMED in the code holds a sensitive PR, and only until it is fixed on the head being merged. Unconfirmed or minor findings never hold a PR.
 - Sensitive PRs (permissions or logins, customer data, booking or ticket writes, staff handoff, what the AI may do, or anything reachable from outside) wait for the coordinator's `SOL CLEAR` before review starts. The coordinator gives that answer after Sol's review, and the loop waits for it because the loop merges by itself. A head that touches a security file also needs the coordinator's `SOL CLEAR #<n> at <full sha>`. Both rules are in [review-and-merge.md](references/review-and-merge.md#sol-gate-on-sensitive-prs).
+- A clearance counts only for the exact head the coordinator read, and only as a direct message from the coordinator. Never act on a relayed one.
 - Record each verdict as one PR comment: `PASS|FAIL <sha> round N — <one-line reason>`.
 - Merge-queue repos: BEHIND is never a reason to rebase; rebase only on DIRTY/conflict. This overrides the vendored babysit-pr, full-send and full-stop instructions.
 
@@ -85,7 +91,7 @@ Mechanics, the merge lane and the PR sweep: [review-and-merge.md](references/rev
 
 ## Machine rule
 
-The laptop (OMEN) runs no lint, tests or builds. Pre-PR checks run on the Main VM (`~/prepr/prepr-check.sh <repo> [base]`) with at most two agents there. Builds and tests run on GitHub CI.
+The laptop (OMEN) runs no lint, tests or builds. Pre-PR checks run on the Main VM with the project's pre-PR command (in its profile), with at most three agents there, two after any out-of-memory kill. The command runs before a PR opens, before each push to an open PR, and before you ask for a clearance. Builds and tests run on GitHub CI.
 
 Load skills through the harness; the skill table is in [development-and-pr-workflow.md](references/development-and-pr-workflow.md#skills-used). For UI or design work, load `valkhana-design` first.
 
@@ -97,7 +103,8 @@ Load skills through the harness; the skill table is in [development-and-pr-workf
 | [models-and-council.md](references/models-and-council.md) | Choosing models, delegating, sizing swarms, the council, model out dates |
 | [development-and-pr-workflow.md](references/development-and-pr-workflow.md) | Executing the lifecycle, validation, Preview and Demo, threads |
 | [review-and-merge.md](references/review-and-merge.md) | Verdicts, merge mechanics, merge lane, external feedback, PR sweep |
-| [repository-onboarding.md](references/repository-onboarding.md) | Bringing a new repository in |
+| [repository-onboarding.md](references/repository-onboarding.md) | Bringing a new repository in: GitHub settings, project profile, readiness drill |
+| [coordination.md](references/coordination.md) | Running several threads, CI slots, clearances, external review, deployment windows |
 | [maintenance-and-limitations.md](references/maintenance-and-limitations.md) | Updating T3 or skills, retired items, metrics, accepted limitations |
 | [third-party-notices.md](references/third-party-notices.md) | Licence notices for the TStack and PStack material |
 | [OWNERSHIP.md](OWNERSHIP.md) | Ownership and usage terms of this skill |

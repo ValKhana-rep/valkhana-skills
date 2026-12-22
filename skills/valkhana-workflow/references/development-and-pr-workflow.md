@@ -59,6 +59,7 @@ Load each skill through the harness before using it. Never modify or re-create a
 
 - About 400 changed lines per PR, excluding generated files and lockfiles. Split larger work into PR-sized tasks.
 - One acceptance criterion per PR.
+- A bug fix proves the bug first: tests alone, failing in CI for the expected reason, then the fix.
 - The implementation brief carries its acceptance criteria and any accepted limitations (`L-n`) from the workstream's `POLISH-BACKLOG.md`.
 
 ### Self-review before opening a PR
@@ -76,13 +77,17 @@ The implementer's result goes in the PR body under a "Self-review" heading, as a
 
 ## Validation
 
-- Pre-PR checks run on the Main VM with `~/prepr/prepr-check.sh <repo> [base]`. It runs ruff format and check, gitleaks over the branch range, and the root unit tests on a single worker. Two agents at most on Main.
-- The laptop runs none of these. Builds and tests run on GitHub CI, which is public and unlimited.
-- Changes that deploy to the Hub attach Preview and Demo evidence under a heading named "Validation" in the PR body (see below).
+- Pre-PR checks run on the Main VM with `~/prepr/prepr-check.sh <repo> [base]`. It runs ruff format and check, gitleaks over the branch range, and the root unit tests on a single worker. At most three working agents on Main.
+- The pre-PR command must mirror the fast CI job completely, sub-projects with their own configuration included. A folder that neither runs on is never checked: find such gaps and list them.
+- Run it before a PR opens, before each push to an open PR, and before asking for a clearance.
+- The laptop runs none of these. It also runs no single test file and no one-line script such as `node -e`. Builds and tests run on GitHub CI, which is public and unlimited.
+- Changes that deploy attach Preview and Demo evidence under a heading named "Validation" in the PR body (see below).
 
 ## Preview and Demo
 
-Scope: mandatory for any change that deploys to the Hub (Preview first, then Demo). Not applicable to repositories with nothing to deploy, such as this skills repository. Record both results under the PR's "Validation" heading, with the head SHA each one ran on. A Preview result on an older head does not count for Demo.
+Scope: mandatory for any change that deploys to an environment in the project profile, such as the Hub (Preview first, then Demo). Not applicable to repositories with nothing to deploy, such as this skills repository. Record both results under the PR's "Validation" heading, with the head SHA each one ran on. A Preview result on an older head does not count for Demo.
+
+The owner may decide that a repository deploys merged changes together in a window instead. The project profile then records that decision with its date. Each PR states what was not run live, and the window has its own runbook and evidence: [coordination.md](coordination.md#deployment-window). Without a recorded owner decision, every deploying PR needs its own evidence.
 
 ## Workflow rules
 
@@ -96,6 +101,7 @@ Scope: mandatory for any change that deploys to the Hub (Preview first, then Dem
 - Child threads report back to the coordinating thread when they finish, at each phase, and on any blocker, with `t3_thread_send` in queue mode.
 - Thread groups are for viewing only, not for coordination.
 - Delegates never poll or sleep. Report and end.
+- More than one thread on a workstream: use the roles, slots and clearance rules in [coordination.md](coordination.md).
 - Keep standing instruction files and memory short and current: one CURRENT operating-model note. Workflows belong in skills, not in memory.
 
 ## Review rules (summary)

@@ -27,8 +27,8 @@ Back to [SKILL.md](../SKILL.md).
 | Reviewer configuration change | G1, G3 |
 | Reviewer, policy or workflow file change | G3 |
 | Suspected drift | G3 |
-| First pilot-v6 run on a new version | G1, if not already done for that version |
-| Routine development or routine pilot-v6 run | Nothing extra |
+| First restricted-reviewer run on a new version | G1, if not already done for that version |
+| Routine development | Nothing extra |
 
 ## Backups and recovery
 
@@ -37,7 +37,7 @@ Back to [SKILL.md](../SKILL.md).
 
 ## Retired: do not resurrect
 
-The Wave 17 custom update framework, Policy A, the pinned root-owned reviewer binary, pilot-v7 and pilot-v7r2, pilot-v7-reconciler, `codex-reviewer-ro`, Monitor C and codex-monitor are retired. Updates use the native mechanisms above. Do not revive, rebuild or depend on them.
+The Wave 17 custom update framework, Policy A, pilot-v6 on Main, the pinned root-owned reviewer binary, pilot-v7 and pilot-v7r2, pilot-v7-reconciler, `codex-reviewer-ro`, Monitor C and codex-monitor are retired. Updates use the native mechanisms above. Do not revive, rebuild or depend on them.
 
 ## Metrics (weekly, against baseline)
 
@@ -48,6 +48,10 @@ The Wave 17 custom update framework, Policy A, the pinned root-owned reviewer bi
 | First-round Opus approval | 1 of 31 | At least 1 in 3 |
 | Claude 5-hour limit hits | 5 in 3 days | 0 |
 | Open to merge time | Median 1.5 to 2.4 hours | Under 1.5 hours, no queue |
+| Idle CI slot while finished work waits | Not measured | 0 |
+| Runs cancelled because too many PRs started at once | 27 of 66 PR runs on 12-21 and 12-22, some of them normal superseded runs | Only superseded runs |
+
+Measured 2026-12-19 to 12-22 (23 merged PRs in the first project): first-round approval 17 of the 20 that have a recorded review, median open to merge 1.3 hours, about 28 minutes per successful merge queue run.
 
 Review these weekly. If opened:finished drifts above 1:1, stop spawning new work and clear the merge lane first (see [review-and-merge.md](review-and-merge.md#merge-lane)).
 
@@ -59,9 +63,11 @@ Review these weekly. If opened:finished drifts above 1:1, stop spawning new work
 | Durable workflows lack automatic PR synchronization and supersession | Await native upstream improvements |
 | G2 fail-closed verification is deferred | Acknowledge the residual security risk |
 | New repositories need initial configuration | Accept as ordinary onboarding |
-| The full autonomous merge path has not completed the same acceptance exercise as full-stop | Do not misrepresent its validation status |
+| The durable PR loop works for one repository only | Use the manual lane elsewhere; see [architecture.md](architecture.md#production-pr-system-and-the-durable-pr-loop) |
+| The Main pre-PR script is written for the first project | Each repository needs its own command that mirrors its fast CI job |
 | Skill discovery behavior differs between harnesses | Use supported discovery and explicit invocation where needed |
-| Sol 6.2 is on a trial at low effort from 2026-12-22 to 2026-12-30 unless renewed; Astra, Hydrogen and Helium are not active (Helium waits for the owner until Antigravity usage resets) | The build loop stays Claude-only; see [models-and-council.md](models-and-council.md#out-of-service-and-when-it-returns) |
+| Helium ends on 2026-12-30 unless the owner renews it; Astra and Hydrogen are not active | The build loop stays Claude-only; see [models-and-council.md](models-and-council.md#out-of-service-and-when-it-returns) |
+| The review loop cannot verify that a clearance text came from the coordinator | The execution thread accepts it only as a direct message; see [coordination.md](coordination.md#clearances) |
 
 Accepted limitations are not reopened for infrastructure work. Limitations found in a workstream are logged as `L-n` in its `POLISH-BACKLOG.md`.
 
