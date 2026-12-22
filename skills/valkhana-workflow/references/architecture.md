@@ -1,6 +1,6 @@
 # Architecture, capabilities and security posture
 
-Read this when you need environment roles, the capability inventory and its evidence classes, the production PR system compared with pilot-v6, or the security and reliability posture.
+Read this when you need environment roles, the capability inventory and its evidence classes, the production PR system and the durable PR loop, or the security and reliability posture.
 
 Back to [SKILL.md](../SKILL.md).
 
@@ -29,14 +29,14 @@ Evidence classes:
 | Parallel agent delegation | Operational | Demonstrated (`delegate_task`) | Main, Desktop |
 | Isolated Git worktrees | Available | Demonstrated (`isolation:"worktree"`) | Main, Desktop |
 | AI Council | Available | Demonstrated (multiple councils) | `council` skill and delegation |
-| Exact-head Opus PR review | Operational | Demonstrated | Main; Sol 6.2 (low effort, read-only) trial since 2026-12-22 to 2026-12-30 (feedback only, except the sensitive-PR Sol gate) |
+| Exact-head Opus PR review | Operational | Demonstrated | Main, Desktop; Sol 6.2 adds a read-only security review on sensitive PRs |
 | Restricted Claude reviewer (`claude-reviewer-ro`) | Verified | Demonstrated: boundary probe G1 passed on 2026-11-28 (exactly 5 tools) | Main only |
 | Native GitHub App integration | Operational on Main | Demonstrated (token renewal, native PR reads, check visibility) | Main; extend access per repository |
 | Native PR creation and management | Available | Demonstrated | Wherever repository access exists |
 | Event-driven PR monitoring (`watch_pull_request`) | Available | Demonstrated | Main, Desktop |
 | CI monitoring (`ci_logs`, `ci_rerun`, checks in PR read) | Available | Demonstrated | Main |
 | Manual merge through full-stop | Supported and demonstrated | Demonstrated end to end | Any onboarded repository |
-| Conditional autonomous merge through full-send | Supported by policy and skills | **Not independently validated end to end**. Never claim otherwise. | Only repositories whose policy authorizes it |
+| Conditional autonomous merge through full-send | Operational in the first project | Demonstrated through the durable loop and the merge queue since 2026-12-21 | Only repositories whose policy authorizes it |
 | Daily PR reconciliation | Available per repository | Demonstrated in the validation repository | Per repository, optional |
 | Native Stable updates | Enabled | Demonstrated | All |
 | Mobile and remote access | Operational | Demonstrated | T3 Connect, linked environments |
@@ -44,11 +44,11 @@ Evidence classes:
 
 Before proposing anything new, check this table. Most needs are already covered.
 
-## Production PR system and pilot-v6
+## Production PR system and the durable PR loop
 
 **Production PR system.** Repository-agnostic once access and configuration exist: TStack skills, native T3 PR and CI tools, the GitHub App integration, event-driven PR monitoring, the Opus review, repository policy files (AGENTS.md or CLAUDE.md), deterministic CI with rulesets, and an optional daily reconciliation report.
 
-**pilot-v6.** An optional, owner-triggered durable T3 review workflow on Main (`valkhana-pr-review-pilot`, v6), bound to the validation repository. Its REPO_PROFILE and manual trigger are specific to that repository. Its restrictions do not apply to the production system, and its absence does not mean PR capability is missing. A repository-specific durable review workflow is built only when genuinely needed. It then needs its own versioned REPO_PROFILE, trust-model validation, offline refusal fixtures, and per-project G1 and G3.
+**Durable PR loop.** A T3 workflow on the Windows Desktop (`valkhana-pr-review-pilot`, v11), started by hand for one PR. It checks the exact head, asks for security and Full Stop clearances, runs the Opus review and the fix rounds, and enqueues the merge. It is pinned to the first project: its repository, checkout, job names, protected paths and notify thread are constants. **It cannot run another repository.** The missing loop does not mean missing PR capability: the manual lane has the same gates. A second repository gets its own versioned copy or a loop that reads a profile, only when the volume needs it and the owner approves. It then needs trust-model validation, offline refusal fixtures, a smoke test of the stop message, and G1 and G3. The earlier pilot-v6 on Main is retired.
 
 ## Security and reliability posture
 
@@ -71,7 +71,7 @@ Before proposing anything new, check this table. Most needs are already covered.
 
 ### Verification gates
 
-- **G1, reviewer boundary probe.** Required after a T3 version change, a Claude CLI change or a reviewer-configuration change, and before the first pilot-v6 run on that version. One restricted-reviewer probe thread: the init tools must be exactly the five allowed tools, and `ToolSearch` probes must return only `t3_submit_output`. Last pass: 2026-11-28.
+- **G1, reviewer boundary probe.** Required after a T3 version change, a Claude CLI change or a reviewer-configuration change, and before the first restricted-reviewer run on that version. One restricted-reviewer probe thread: the init tools must be exactly the five allowed tools, and `ToolSearch` probes must return only `t3_submit_output`. Last pass: 2026-11-28.
 - **G3, read-only integrity check** of reviewer, workflow and settings hashes and service state. Required after a T3 version change, a Claude CLI change, a reviewer, policy or workflow file change, or suspected drift. Not before every routine run.
 - **G2, fail-closed checks per T3 version.** Deferred. Residual risk acknowledged (open owner decision).
 
