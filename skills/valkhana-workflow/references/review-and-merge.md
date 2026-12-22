@@ -28,28 +28,35 @@ Evidence for the rules: 1 of 31 Opus PR reviews approved on the first round. The
 
 A PR is merge-ready only when all of these hold on the same head SHA:
 
-1. One Opus review returns PASS on that head. The Opus review is the gate before, during and after the external-models trial week (2026-12-23 to 2026-12-30).
+1. One Opus review returns PASS on that head. The Opus review is the gate at all times, including during the Sol trial (2026-12-22 to 2026-12-30).
 2. Required CI is green. CI checks run on GitHub; no laptop check counts.
 3. For a change that deploys to the Hub, Preview and Demo evidence is attached for the same head (see [development-and-pr-workflow.md](development-and-pr-workflow.md)). Repositories with nothing to deploy, such as this skills repository, skip this item.
 4. No blocking finding is open, and no owner decision is open.
 5. The repository's merge policy is satisfied: `full-stop` (owner merges) unless the repository's AGENTS.md or CLAUDE.md authorizes `full-send` within stated conditions.
+6. No SOL HOLD is open on the head. A SOL HOLD exists only when the coordinator has confirmed a serious Sol finding in the code, and it clears only when that finding is fixed on this head.
+7. Where a security file is touched, a security clearance exists for this exact head: `SOL CLEAR #<n> at <full sha>` from the coordinator.
 
-During the confirmed external-models trial week (2026-12-23 to 2026-12-30), the Opus review stays the gate. External models add feedback only, after the work is done, except the Sol gate on sensitive PRs below.
+During the Sol trial (2026-12-22 to 2026-12-30), the Opus review stays the gate. External models add feedback only, after the work is done, except the Sol gate on sensitive PRs below.
 
 If any gate cannot be met, stop and report. Do not substitute a reviewer.
 
 ## Sol gate on sensitive PRs
 
-A PR is sensitive if it touches permissions or logins, customer data, booking or ticket writes, staff handoff, what the AI may do, or anything reachable from outside. Docs, wording, test-only and small cleanup PRs are exempt.
+A PR is sensitive if it touches permissions or logins, customer data, booking or ticket writes, staff handoff, what the AI may do, or anything reachable from outside. Docs, wording and test-only PRs are exempt. A small cleanup PR is exempt only if it touches no sensitive area: sensitive wins over small.
 
 - The coordinator gets the PR number, head SHA and changed paths once the draft PR is up and CI has started.
-- No review loop starts until the verdict is `SOL CLEAR` or `SOL HOLD: <finding>`. A `SOL HOLD` keeps the loop from starting until that finding is resolved.
-- A confirmed serious finding pauses the merge until it is resolved on the head being merged.
+- Sol reviews the head and reports findings: BLOCKING or MINOR, each with file, line, trigger, effect and evidence. Sol's raw output is not a verdict. The coordinator checks every finding in the code (REAL new, REAL known, or FALSE) before anyone acts on it.
+- The loop start waits for the coordinator's answer, because the loop merges by itself. `SOL CLEAR` lets review start. `SOL HOLD: <finding>` is the coordinator's message, sent only after it has confirmed a serious finding in the code. It is never Sol's raw output.
+- Only a SERIOUS finding that the coordinator has CONFIRMED in the code holds a PR. Unconfirmed or minor findings never hold a PR; they follow the normal rules in [Findings that do not block](#findings-that-do-not-block).
+- A held PR stays held until the finding is fixed on the head being merged.
+- Fallback: if Sol is unavailable or over budget, a sensitive PR goes on without it, and the report says so. This fallback does not apply to the security-file stop below.
 - Later pushes that change product code are reported to the coordinator again. Test-, docs- or changelog-only pushes are not.
+- Owner escalation: the coordinator asks the owner when (a) a security-file change widens access for any person or AI, (b) a serious problem remains after 2 rounds, or (c) the coordinator is unsure. The 2-round limit covers only fixes started from Sol findings. The normal Opus loop keeps its own round rules (Haiku rounds 1-5, Sonnet from round 6).
+- Trial end: the Sol gate ends with the Sol trial on 2026-12-30 unless the owner renews it. The security-file stop stays in the loop. Until the owner decides who clears it without Sol, the coordinator asks the owner.
 
 ### Security-file stop
 
-When a head touches a security file, the PR loop asks `Security check: coordinator clearance needed` before review starts. A security file is any path matching the loop's `SECURITY_RE` pattern, tested on the raw filename and the previous filename. It matches guard, access, boundary, verification and confirmation Python files, `hooks.py`, `journal.py`, `flow_verified.py` and `spend.py`, and any path containing token, capability, redact, mask, security, policy, session or the AI confirmation and verification-challenge doctypes. Files under `tests/` or `test/` and `*.md` files are skipped. A missing or invalid file list also asks. The only clearance is `SOL CLEAR #<n> at <full sha>` for that exact head; it does not carry to a later head. This stop is separate from Full Stop: a PR on both lists needs both answers.
+When a head touches a security file, the PR loop asks `Security check: coordinator clearance needed` before review starts. A security file is any path matching the loop's `SECURITY_RE` pattern, tested on the raw filename and the previous filename. It matches guard, access, boundary, verification and confirmation Python files, `hooks.py`, `journal.py`, `flow_verified.py` and `spend.py`, and any path containing token, capability, redact, mask, security, policy, session or the AI confirmation and verification-challenge doctypes. Files under `tests/` or `test/` and `*.md` files are skipped. A missing or invalid file list also asks. The only clearance is `SOL CLEAR #<n> at <full sha>` for that exact head; it does not carry to a later head. The stop always needs that clearance. If Sol is skipped (over budget), the coordinator's own read of the change still gives it, and the report says Sol was skipped. This stop is separate from Full Stop: a PR on both lists needs both answers.
 
 ## Review triggers
 
@@ -100,7 +107,7 @@ Throughput comes from clearing the lane, not from more swarms.
 
 ## External feedback (feedback only)
 
-External models (Sol, Gemini, and any other family) run only after the work is done. They never sit in the build loop and never block a merge.
+External models (Sol, Helium, and any other family) run only after the work is done. They never sit in the build loop and never block a merge on their own. The one exception is the Sol gate on sensitive PRs, where a coordinator-confirmed serious finding holds the merge.
 
 Each external comment answers three questions:
 
@@ -118,8 +125,8 @@ The PR sweep is a section of this reference, not a separate skill or bot.
 
 - Ranks open PRs by win and by risk, separately, and lists what each PR with risk above low needs.
 - Never merges. Full Send already merges PRs that pass the gate; the sweep is feedback only.
-- Sweeps only stalled PRs, open more than 4 hours.
-- Runs only while external models are active (the trial week, 2026-12-23 to 2026-12-30). Panel then: Opus plus Sol plus Hydrogen. There are no sweeps during the Claude-only period. After 2026-12-30 the external models stop unless the owner renews them.
+- Scope: stalled PRs (open more than 4 hours) and recently merged feature PRs. A real defect found on main becomes a normal fix PR.
+- Panel: Sol only, at low effort. It runs only while the Sol trial is active (2026-12-22 to 2026-12-30). After 2026-12-30 the sweep stops unless the owner renews the trial.
 - Rotate sweeps by what changed, not by a fixed timer.
 
 Output table:

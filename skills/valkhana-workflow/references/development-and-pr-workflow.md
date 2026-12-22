@@ -47,7 +47,7 @@ Load each skill through the harness before using it. Never modify or re-create a
 ## Correction, proof and reasoning skills
 
 - **`correct`.** Trigger: the owner corrects the same mistake a second time. Fix the class at the highest level that works (architecture, then types, then a lint whose error names the fix, then a test, docs last). Each class is one PR of about 400 changed lines or fewer, and each new check must fail on a real past mistake (cite the PR and SHA). Exceptions need the owner's approval. CI workflows, merge gates and rulesets are Full Stop areas (the full list is in [Self-review](#self-review-before-opening-a-pr), item f).
-- **Live lane (planned, Phase 2).** A PR that changes behaviour gets proof from the running app on its exact head SHA: an artifact plus one `EVIDENCE <sha> <scenario> PASS|FAIL` comment. The first scenario is the Azure Haven booking with a retry that must not duplicate. `create-verification-skill` builds the repo's verify skill and its feature map. A PR that changes the ACC lane (`.github/workflows/acc-lane.yml` or `agent/lane/`) updates `.claude/skills/verify-acc/` in the same PR. Until the lane exists, state in the PR that the behaviour was not run live.
+- **Live lane.** The ACC lane runs the AH-04 scenario (the Azure Haven booking with a retry that must not duplicate) on a PR's exact head SHA and posts `acc-lane` evidence: an artifact plus one `EVIDENCE <sha> <scenario> PASS|FAIL` comment. It is not a required check. `create-verification-skill` builds the repo's verify skill and its feature map. A PR that changes the ACC lane (`.github/workflows/acc-lane.yml` or `agent/lane/`) updates `.claude/skills/verify-acc/` in the same PR. For behaviour the lane does not cover, and for repos without a lane, state in the PR that the behaviour was not run live.
 - **`blast-radius`.** Trigger: before merging a change to shared booking code, retry or idempotency code, or permission code. It is not for every PR. It proves the one fact the change is safe because of, by running real code on the Main VM or in CI, never on the laptop.
 - **`in-your-own-words`.** Trigger: before delegating non-trivial work. Put the restated goal, problem, done-state and out-of-scope items at the top of the brief.
 - **`why`.** Trigger: before changing existing behaviour. Read the commits and PR discussions that introduced it (`git log -S`, `git blame`, `gh pr view --comments`). If the record gives a reason, the change must address it or say why it no longer applies.
@@ -103,7 +103,7 @@ Scope: mandatory for any change that deploys to the Hub (Preview first, then Dem
 - The Opus reviewer works from the diff and the exact head SHA, not from other findings.
 - The implementing model never reviews its own change.
 - Any new commit voids the prior verdict.
-- Only the Opus gate review can block a merge. External feedback never blocks. If the Opus review cannot be completed, see the merge gate in [review-and-merge.md](review-and-merge.md).
+- Only the Opus gate review can block a merge, plus a coordinator-confirmed serious Sol finding on a sensitive PR (see the Sol gate). Other external feedback never blocks. If the Opus review cannot be completed, see the merge gate in [review-and-merge.md](review-and-merge.md).
 - Reviews are event-driven: a PR opened or updated, a milestone, or a real decision. Never on a timer.
 
 ## Native T3 tools
