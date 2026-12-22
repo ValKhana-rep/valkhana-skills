@@ -24,7 +24,7 @@ Native first (T3 Code, harness, GitHub), then configuration of what exists, then
 Six PStack-derived skills (MIT, see [third-party-notices.md](references/third-party-notices.md)); detail in [development-and-pr-workflow.md](references/development-and-pr-workflow.md#correction-proof-and-reasoning-skills). All six are owner-invoked (`disable-model-invocation: true`): the owner runs them by name, and an agent reads the linked SKILL.md when a task names one.
 
 - `/correct`: when the owner corrects the same mistake twice, make it impossible (architecture, types, lint, test; docs last). Run it with [`correct`](../correct/SKILL.md).
-- Live lane: the ACC lane runs the AH-04 booking-plus-retry scenario on a PR's exact head and posts `acc-lane` evidence. It is not a required check. A PR whose behaviour the lane does not cover, or a repo with no lane, states in the PR that the behaviour was not run live. Green CI alone is not that proof. [`create-verification-skill`](../create-verification-skill/SKILL.md) builds the drive skill.
+- Live lane: the ACC lane runs the AH-04 booking-plus-retry scenario on a PR's exact head and posts its evidence as the commit status `acc-lane/evidence` and one EVIDENCE comment per PR, edited in place with a History table. It is not a required check. A PR whose behaviour the lane does not cover, or a repo with no lane, states in the PR that the behaviour was not run live. Green CI alone is not that proof. [`create-verification-skill`](../create-verification-skill/SKILL.md) builds the drive skill.
 - [`in-your-own-words`](../in-your-own-words/SKILL.md): restate the owner's goal before delegating non-trivial work.
 - [`why`](../why/SKILL.md): read the record before changing existing behaviour.
 - [`benchmark-checklist`](../benchmark-checklist/SKILL.md): run its seven questions before reporting any speed or time number.
@@ -45,7 +45,7 @@ Two principles that apply everywhere:
 | Claude Fable | Not for swarm work |
 | Codex Sol 6.2 (`codex` / `gpt-6.2-sol`), security and code bugs, read-only, low effort | Trial since 2026-12-22, feedback only, except the sensitive-PR Sol gate. The trial ends 2026-12-30 unless the owner renews it |
 | Codex Astra and Antigravity Gemini Hydrogen | Not active. They return only if the owner says so |
-| Antigravity Gemini Helium (`antigravity` / `gemini-helium`), performance and code-health scout, read-only, low effort | Ask the owner first until Antigravity usage resets; after that, at most 2 checks a week. It never holds a merge |
+| Antigravity Gemini Helium (`antigravity` / `gemini-helium`), performance and code-health scout, read-only, low effort | Ask the owner first until Antigravity usage resets; after that, at most 2 checks a week, until 2026-12-30 unless the owner renews it. It never holds a merge |
 
 No fast mode: every subagent and workflow agent runs at medium effort, except the external scouts (Sol and Helium), which run at low. Fast mode is off everywhere.
 

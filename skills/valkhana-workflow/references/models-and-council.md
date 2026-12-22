@@ -18,6 +18,8 @@ Set effort explicitly in `target.options`: medium for the Claude roles, low for 
 
 ## Out of service, and when it returns
 
+After 2026-12-30 the external models (Sol and Helium) stop unless the owner renews them; the security-file stop stays in the loop.
+
 Owner decision 2026-12-18 made the build and review loop Claude-only. The owner changed the trial on 2026-12-22: Sol 6.2 runs at low effort from 2026-12-22 (read-only, security and code bugs). The Sol trial ends 2026-12-30 unless the owner renews it. After that the Sol gate ends with it, and the security-file stop stays in the loop.
 
 | Model | Former seat | Status | Returns |
@@ -25,7 +27,7 @@ Owner decision 2026-12-18 made the build and review loop Claude-only. The owner 
 | Codex GPT-6.2 Sol | PR review, complex escalation; security and code bugs | Trial since 2026-12-22, low effort, read-only; feedback only, except the sensitive-PR Sol gate; budget applies | Trial ends 2026-12-30 unless the owner renews it |
 | Codex GPT-6.2 Astra | Council, OpenAI seat | Not active | Only if the owner says so |
 | Antigravity Gemini 4 Hydrogen | Council, Google seat | Not active; never an implementer | Only if the owner says so; feedback only |
-| Antigravity Gemini Helium (`gemini-helium`) | Performance and code-health scout | Read-only, low effort; one area at a time; never holds a merge | Ask the owner first until Antigravity usage resets; after that, at most 2 checks a week |
+| Antigravity Gemini Helium (`gemini-helium`) | Performance and code-health scout | Read-only, low effort; one area at a time; never holds a merge | Ask the owner first until Antigravity usage resets; after that, at most 2 checks a week, until 2026-12-30 unless the owner renews it |
 
 Gemini Hydrogen is the only Gemini council seat name. Helium is a scout, not a council seat. (History: the former Gemini 4 Neon council seat is retired; do not use that name.)
 
@@ -70,5 +72,5 @@ Council is for real decisions and milestones, not routine work. It never substit
 
 - Sol: about 12-15 sessions a week, throttled by the weekly percentage shown in the Codex logs.
 - Sol: low effort during the trial, read-only.
-- Helium: ask the owner first until Antigravity usage resets; after that, at most 2 checks a week. Stop at the first quota error. T3 cannot show Antigravity quota.
+- Helium: ask the owner first until Antigravity usage resets; after that, at most 2 checks a week, until 2026-12-30 unless the owner renews it. Stop at the first quota error. T3 cannot show Antigravity quota.
 - Spread external usage across the week. Rotate PR sweeps by what changed.

@@ -109,6 +109,8 @@ Throughput comes from clearing the lane, not from more swarms.
 
 External models (Sol, Helium, and any other family) run only after the work is done. They never sit in the build loop and never block a merge on their own. The one exception is the Sol gate on sensitive PRs, where a coordinator-confirmed serious finding holds the merge.
 
+After 2026-12-30 the external models (Sol and Helium) stop unless the owner renews them; the security-file stop stays in the loop.
+
 Each external comment answers three questions:
 
 1. Is the win meaningful?
