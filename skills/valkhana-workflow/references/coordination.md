@@ -67,7 +67,7 @@ A clearance answers one stop for one exact head. The strings are in [review-and-
 - State in each PR which parts land together and which deploy together. Main must be safe after each single merge.
 - **Work left for later gets a task before the PR merges.** "Not registered yet", "follow-up" and "later PR" each become a row in the workstream's task list. A note in a README, spec or PR body is not a task. One whole slice and nine follow-ups were lost that way.
 - Two tasks never share a worktree.
-- With squash merges, a stacked PR still carries its parent's commits. Leave it if the queue takes it; rebase only on a real conflict. After the parent was squash-merged, move only the child's own commits: `git rebase --onto origin/main <last parent commit in the child branch>`. A plain rebase replays the parent's commits as conflicts. Then compare with `git range-diff`.
+- With squash merges, a stacked PR still carries its parent's commits. Leave it if the queue takes it; rebase only on a real conflict. After the parent was squash-merged, move only the child's own commits: `git rebase --onto origin/main <last parent commit in the child branch>`. A plain rebase can replay the parent's commits and cause false conflicts. Then compare with `git range-diff`.
 
 ## Messages between threads
 

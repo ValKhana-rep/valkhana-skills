@@ -53,7 +53,7 @@ Sol gives feedback after the work is done. It never sits in the build loop. Apar
 ### Concurrency on Main
 
 - Agents on Main run in one memory-capped group. The host has swap as a cushion; the cap stays the limit.
-- At most 3 working agents (implementing or reviewing) at once. Go back to 2 after any out-of-memory kill.
+- At most 3 working agents (implementing or reviewing) and 2 pre-PR checks at once. Go back to 2 agents and 1 check after any out-of-memory kill.
 - Single-worker test runs; run typecheck separately from tests.
 
 ## AI Council

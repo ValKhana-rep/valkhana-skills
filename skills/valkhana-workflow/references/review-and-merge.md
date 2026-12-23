@@ -19,7 +19,7 @@ Rules:
 
 - A missing review never counts as PASS.
 - A PASS never carries to a newer head. Every new commit needs a fresh review.
-- Record each verdict as ONE PR comment: `PASS|FAIL <full sha> round N — <one-line reason>`. It is there before the PR is queued. If the review ran in another thread or before the PR opened, whoever opens or queues the PR posts it and counts the earlier rounds. Follow the leaving-pr-comments style: no secrets, IPs, hostnames or private paths. GitHub does not enforce AI approvals, so this comment is the record.
+- Record each verdict as ONE PR comment: `PASS|FAIL <full sha> round N — <one-line reason>`. It is there before the PR is queued. If the review ran in another thread or before the PR opened, whoever opens or queues the PR posts it and counts the earlier rounds. A review from before the PR opened counts for the gate only if the fast check has passed on that same head. Follow the leaving-pr-comments style: no secrets, IPs, hostnames or private paths. GitHub does not enforce AI approvals, so this comment is the record.
 - The implementing model never reviews its own change. A reviewer works from the diff, not from another reviewer's findings.
 
 Evidence for the rules: 1 of 31 Opus reviews approved on the first round before the self-review and pre-PR checks existed. From 2026-12-19 to 12-22 it was 17 of the 20 merged PRs that have a recorded review.
@@ -65,8 +65,8 @@ The strings are `SOL CLEAR #<n> at <full sha>` and `FULL STOP OK #<n> at <full s
 
 The loop asks for the two clearances by itself. Nothing does when a thread merges by hand. Before queueing, that thread:
 
-1. compares the PR's changed files (old and new names) with the profile's security files, Full Stop paths and sensitive areas;
-2. checks that each clearance those lists need exists for the exact head, and notes it in one PR comment with the full SHA;
+1. compares the PR's changed files (old and new names) with the profile's security files, Full Stop paths and sensitive areas. If one of these lists is missing or invalid, it stops and asks the coordinator;
+2. checks that each clearance those lists need exists for the exact head and came directly from the coordinator, and records it in one PR comment with the full SHA (the comment is only the record);
 3. checks that the verdict comment exists for the exact head.
 
 The first project's loop carries its security list as a built-in pattern. Keep that pattern and the profile row the same.

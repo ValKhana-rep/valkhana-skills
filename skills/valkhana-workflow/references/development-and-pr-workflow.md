@@ -32,7 +32,7 @@ The orchestrator (Claude Opus) works in one native T3 thread per workstream. It 
 
 ## Skills used
 
-Load each skill through the harness before using it. Never modify or re-create a skill. Where a vendored skill (`full-send`, `full-stop`, `babysit-pr`, `file-pr`, `modernize`, `council`) disagrees with this policy on the merge gate, rebasing, running tests or which `gh` to use, this policy wins.
+Load each skill through the harness before using it. Never modify or re-create a skill. Where another skill from this repository (for example `full-send`, `full-stop`, `babysit-pr`, `file-pr`, `modernize`, `council` or `catch-up`) disagrees with this policy on the merge gate, rebasing, running tests or which `gh` to use, this policy wins.
 
 | Skill | Use |
 |---|---|
@@ -80,7 +80,7 @@ The implementer's result goes in the PR body under a "Self-review" heading, as a
 - Pre-PR checks run on the Main VM with the project profile's pre-PR command, tests on a single worker. At most three working agents and two pre-PR checks at once on Main; two agents and one check after any out-of-memory kill.
 - The pre-PR command must mirror the fast CI job completely, sub-projects with their own configuration included. A folder that neither runs on is never checked: find such gaps and list them.
 - Run it before a PR opens, before each push to an open PR, and before asking for a clearance.
-- The laptop runs none of these. It also runs no single test file and no one-line script such as `node -e`. The only exception is code the owner approved once for that project, as recorded in the project profile and in the laptop guard's approved-projects file. Builds and tests run on GitHub CI, which is public and unlimited.
+- The laptop runs none of these. It also runs no single test file and no one-line script such as `node -e`. The only exception is code the owner approved once for that project, as recorded in the project profile. Builds and tests run on GitHub CI, which is public and unlimited.
 - Changes that deploy attach Preview and Demo evidence under a heading named "Validation" in the PR body (see below).
 
 ## Preview and Demo
