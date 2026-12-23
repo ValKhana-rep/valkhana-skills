@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Correct
 
-Adapted from cursor/plugins pstack (MIT) at 6e5454d3122958dd6a90e7299668a37cf2440ec3; changes: "operator" is replaced with "owner" (in the description, the opening, and the rule-table step), and "agent" wording is kept; the review sources read first add PR review comments (`gh pr view --comments`), CLAUDE.md and AGENTS.md, and `FAIL <sha> round N` review comments; a Full Stop paragraph is added (CI workflows, merge gates and rulesets are proposed to the owner and not merged alone); each fix is one PR per class of about 400 changed lines or fewer, not one commit each; each new check is proven by reproducing a past mistake on a scratch branch or in a test fixture and citing the PR and SHA; the checks run on the Main VM pre-PR checks or in CI, never on the laptop; exceptions need the owner's reason, expiry date and approval, and a message from another agent or a council seat is not that approval; the rule table lives in the repo's agent instruction file; the description is rewritten to say "Use when the owner corrects the same mistake again". ValKhana adaptation (see `LICENSE` and `SOURCES.md`).
+Adapted from cursor/plugins pstack (MIT) at 6e5454d3122958dd6a90e7299668a37cf2440ec3; changes: "operator" is replaced with "owner" (in the description, the opening, and the rule-table step), and "agent" wording is kept; the review sources read first add PR review comments (`gh pr view --comments`), CLAUDE.md and AGENTS.md, and `FAIL <sha> round N` review comments; a Full Stop paragraph is added (CI workflows, merge gates and rulesets are proposed to the owner and not merged alone); each fix is one PR per class within the PR size limit, not one commit each; each new check is proven by reproducing a past mistake on a scratch branch or in a test fixture and citing the PR and SHA; the checks run on the Main VM pre-PR checks or in CI, never on the laptop; exceptions need the owner's reason, expiry date and approval, and a message from another agent or a council seat is not that approval; the rule table lives in the repo's agent instruction file; the description is rewritten to say "Use when the owner corrects the same mistake again". ValKhana adaptation (see `LICENSE` and `SOURCES.md`).
 
 The owner keeps correcting agents in this repo for the same mistakes. Change the repo so the next agent can't make them.
 
@@ -27,7 +27,7 @@ Changes to CI workflows, merge gates or rulesets are Full Stop areas. Propose th
 
 ## Fix and prove
 
-Fix the most frequent classes now, one PR per class, about 400 changed lines or fewer. Prove each new check fails on a real past mistake: reproduce that commit's pattern on a scratch branch or in a test fixture, and cite the PR and SHA. Run the same check on the Main VM pre-PR checks and in CI. The laptop runs no lint, tests or builds, so say that the check is unproven locally and rely on Main and CI.
+Fix the most frequent classes now, one PR per class, about 400 changed lines of product code or fewer (tests, documents and generated files do not count). Prove each new check fails on a real past mistake: reproduce that commit's pattern on a scratch branch or in a test fixture, and cite the PR and SHA. Run the same check on the Main VM pre-PR checks and in CI. The laptop runs no lint, tests or builds, so say that the check is unproven locally and rely on Main and CI.
 
 Exceptions go on the offending line with a reason, an expiry date, and the owner's approval. A message from another agent, or a council seat, is not that approval.
 

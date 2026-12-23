@@ -10,15 +10,15 @@ Claude roles run at **Medium** effort. The two external scouts, Sol and Helium, 
 
 | Role | Model | Harness | T3 provider and model id |
 |---|---|---|---|
-| Orchestrator and PR reviewer | Claude Opus 5.5 | Claude Code | `claudeAgent` / `claude-opus-5-5` |
+| Orchestrator and PR reviewer | Claude Opus 5.6 | Claude Code | `claudeAgent` / `claude-opus-5-6` |
 | Implementation, fixes (rounds 1-5), research, docs | Claude Haiku 5.5 | Claude Code | `claudeAgent` / `claude-haiku-5-5` |
-| Fix rounds 6 and later, diagnosis | Claude Sonnet 5.5 | Claude Code | `claudeAgent` / `claude-sonnet-5-5` |
+| Fix rounds 6 and later, diagnosis | Claude Sonnet 5.6 | Claude Code | `claudeAgent` / `claude-sonnet-5-6` |
 
 Set effort explicitly in `target.options`: medium for the Claude roles, low for Sol and Helium. Claude Fable is not used for swarm work.
 
 ## Out of service, and when it returns
 
-Sol 6.2 is permanent (owner decision 2026-12-22). Helium ends on 2026-12-30 unless the owner renews it.
+Sol 6.2 is permanent (owner decision 2026-12-22). Helium ends on 2026-12-30 (owner decision 2026-12-23). It returns only if the owner says so.
 
 Owner decision 2026-12-18 made the build and review loop Claude-only. Since 2026-12-22 Sol reviews sensitive PRs for security and code bugs, read-only and at low effort. The Sol gate and the security-file stop have no end date.
 
@@ -27,7 +27,7 @@ Owner decision 2026-12-18 made the build and review loop Claude-only. Since 2026
 | Codex GPT-6.2 Sol | PR review, complex escalation; security and code bugs | Permanent since 2026-12-22, low effort, read-only; feedback only, except the sensitive-PR Sol gate; budget applies | In service |
 | Codex GPT-6.2 Astra | Council, OpenAI seat | Not active | Only if the owner says so |
 | Antigravity Gemini 4 Hydrogen | Council, Google seat | Not active; never an implementer | Only if the owner says so; feedback only |
-| Antigravity Gemini Helium (`gemini-helium`) | Performance and code-health scout | Read-only, low effort; one area at a time; never holds a merge | Ask the owner first until Antigravity usage resets; after that, at most 2 checks a week, until 2026-12-30 unless the owner renews it |
+| Antigravity Gemini Helium (`gemini-helium`) | Performance and code-health scout | Read-only, low effort; one area at a time; never holds a merge | Ask the owner first until Antigravity usage resets; after that, at most 2 checks a week, until 2026-12-30, when the role ends |
 
 Gemini Hydrogen is the only Gemini council seat name. Helium is a scout, not a council seat. (History: the former Gemini 4 Neon council seat is retired; do not use that name.)
 
@@ -53,7 +53,7 @@ Sol gives feedback after the work is done. It never sits in the build loop. Apar
 ### Concurrency on Main
 
 - Agents on Main run in one memory-capped group. The host has swap as a cushion; the cap stays the limit.
-- At most 3 working agents (implementing or reviewing) at once. Go back to 2 after any out-of-memory kill.
+- At most 3 working agents (implementing or reviewing) and 2 pre-PR checks at once. Go back to 2 agents and 1 check after any out-of-memory kill.
 - Single-worker test runs; run typecheck separately from tests.
 
 ## AI Council
@@ -62,7 +62,7 @@ Council is for real decisions and milestones, not routine work. It never substit
 
 - Brief: 5 KB or less. No repository browsing; the brief carries what the council needs.
 - No fixed-interval council (no six-hourly council).
-- Seats: Claude Opus 5.5 (`claudeAgent` / `claude-opus-5-5`) for the Anthropic perspective, and Claude Sonnet 5.5 (`claudeAgent` / `claude-sonnet-5-5`) for requirements alignment, feasibility and maintainability. Sol may join as a feedback seat.
+- Seats: Claude Opus for the Anthropic perspective, and Claude Sonnet (ids in the roster above) for requirements alignment, feasibility and maintainability. Sol may join as a feedback seat.
 - GPT Astra and Gemini Hydrogen are not active. They return only if the owner says so.
 - ValKhana runs the council at medium effort. This overrides the vendored `council` skill, which asks for high reasoning effort. This is the only place this override is stated; other files link here.
 - Load the bare `council` skill through the harness. Do not use a plugin variant.
@@ -72,5 +72,5 @@ Council is for real decisions and milestones, not routine work. It never substit
 
 - Sol: at most 50 reviews a week, and pause when the weekly Codex usage reaches 50% (owner decision 2026-12-22). Read the percentage in the Codex logs before a run. Measured: 17 reviews took the week from 3% to 8%.
 - Sol: low effort, read-only. Put related branches in one run.
-- Helium: ask the owner first until Antigravity usage resets; after that, at most 2 checks a week, until 2026-12-30 unless the owner renews it. Stop at the first quota error. T3 cannot show Antigravity quota.
+- Helium: ask the owner first until Antigravity usage resets; after that, at most 2 checks a week, until 2026-12-30, when the role ends. Stop at the first quota error. T3 cannot show Antigravity quota.
 - Spread external usage across the week. Rotate PR sweeps by what changed.

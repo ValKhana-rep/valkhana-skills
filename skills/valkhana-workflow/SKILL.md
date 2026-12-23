@@ -20,7 +20,7 @@ Native first (T3 Code, harness, GitHub), then configuration of what exists, then
 - Rebuild completed infrastructure, duplicate skills, or reimplement native features.
 - Create role personas ("security engineer", "frontend optimizer") or bots. Use general reviewers.
 - Put a secret in chat. Request it through T3 `request_secret` only.
-- Lint, test or build on the laptop (OMEN), not even one test file or a `node -e` line. Every brief says so, reviewer briefs too. Builds and tests run on GitHub CI.
+- Lint, test or build on the laptop (OMEN), not even one test file or a `node -e` line, unless the project profile records the owner's approval for that project. Every brief says so, reviewer briefs too. Builds and tests run on GitHub CI.
 - Post outside the owner's repositories without explicit approval of the final text.
 
 ## Correction, proof and reasoning
@@ -43,13 +43,13 @@ Two principles that apply everywhere:
 
 | Role | Model (T3 provider / id) |
 |---|---|
-| Orchestrator and PR reviewer | Claude Opus 5.5 (`claudeAgent` / `claude-opus-5-5`) |
+| Orchestrator and PR reviewer | Claude Opus 5.6 (`claudeAgent` / `claude-opus-5-6`) |
 | Implementation, fixes (rounds 1-5), research, docs | Claude Haiku 5.5 (`claudeAgent` / `claude-haiku-5-5`) |
-| Fix rounds 6 and later, diagnosis | Claude Sonnet 5.5 (`claudeAgent` / `claude-sonnet-5-5`) |
+| Fix rounds 6 and later, diagnosis | Claude Sonnet 5.6 (`claudeAgent` / `claude-sonnet-5-6`) |
 | Claude Fable | Not for swarm work |
 | Codex Sol 6.2 (`codex` / `gpt-6.2-sol`), security and code bugs, read-only, low effort | Permanent. Feedback only, except the sensitive-PR Sol gate. At most 50 reviews a week; pause at 50% weekly Codex usage |
 | Codex Astra and Antigravity Gemini Hydrogen | Not active. They return only if the owner says so |
-| Antigravity Gemini Helium (`antigravity` / `gemini-helium`), performance and code-health scout, read-only, low effort | Ask the owner first until Antigravity usage resets; after that, at most 2 checks a week, until 2026-12-30 unless the owner renews it. It never holds a merge |
+| Antigravity Gemini Helium (`antigravity` / `gemini-helium`), performance and code-health scout, read-only, low effort | Ask the owner first until Antigravity usage resets; after that, at most 2 checks a week, until 2026-12-30, when the role ends. It never holds a merge |
 
 No fast mode: every subagent and workflow agent runs at medium effort, except the external scouts (Sol and Helium), which run at low. Fast mode is off everywhere.
 
@@ -58,7 +58,7 @@ Builds use the orchestrator's own model family (Claude). Other families never si
 ## Lifecycle
 
 1. Confirm the objective, constraints and acceptance criteria; inspect existing functionality first.
-2. Plan proportionately. Swarm only planned, independent, PR-sized tasks; never debugging, design or infrastructure. A PR is about 400 changed lines (excluding generated files and lockfiles) with one acceptance criterion ([development-and-pr-workflow.md](references/development-and-pr-workflow.md#pr-size-and-briefs)).
+2. Plan proportionately. Swarm only planned, independent, PR-sized tasks; never debugging, design or infrastructure. A PR is about 400 changed lines of product code (tests, documents, generated files and lockfiles do not count) with one acceptance criterion ([development-and-pr-workflow.md](references/development-and-pr-workflow.md#pr-size-and-briefs)).
 3. Implement in isolated worktrees. Self-review the diff before opening a PR ([detail](references/development-and-pr-workflow.md#self-review-before-opening-a-pr)). Run pre-PR checks on the Main VM.
 4. Open the PR with `file-pr`. For changes that deploy, Preview then Demo is mandatory. Repos with nothing to deploy skip it. Only a recorded owner decision moves it to a deployment window.
 5. Once the fast `root-checks` job (or the repo's equivalent) has passed on that head, get one exact-head Opus review; fix blocking findings; re-review every new head.
@@ -84,14 +84,14 @@ Several threads on one workstream, clearances and deployment windows: [coordinat
 - External models give feedback only, after the work is done, and never block a merge on their own. The one exception: only a SERIOUS Sol finding that the coordinator has CONFIRMED in the code holds a sensitive PR, and only until it is fixed on the head being merged. Unconfirmed or minor findings never hold a PR.
 - Sensitive PRs (permissions or logins, customer data, booking or ticket writes, staff handoff, what the AI may do, or anything reachable from outside) wait for the coordinator's `SOL CLEAR` before review starts. The coordinator gives that answer after Sol's review, and the loop waits for it because the loop merges by itself. A head that touches a security file also needs the coordinator's `SOL CLEAR #<n> at <full sha>`. Both rules are in [review-and-merge.md](references/review-and-merge.md#sol-gate-on-sensitive-prs).
 - A clearance counts only for the exact head the coordinator read, and only as a direct message from the coordinator. Never act on a relayed one.
-- Record each verdict as one PR comment: `PASS|FAIL <sha> round N — <one-line reason>`.
+- Record each verdict as one PR comment: `PASS|FAIL <full sha> round N — <one-line reason>`, before the PR is queued.
 - Merge-queue repos: BEHIND is never a reason to rebase; rebase only on DIRTY/conflict. This overrides the vendored babysit-pr, full-send and full-stop instructions.
 
 Mechanics, the merge lane and the PR sweep: [review-and-merge.md](references/review-and-merge.md).
 
 ## Machine rule
 
-The laptop (OMEN) runs no lint, tests or builds. Pre-PR checks run on the Main VM with the project's pre-PR command (in its profile), with at most three agents there, two after any out-of-memory kill. The command runs before a PR opens, before each push to an open PR, and before you ask for a clearance. Builds and tests run on GitHub CI.
+The laptop (OMEN) runs no lint, tests or builds by default. If a project's design needs its code to run there, the coordinator asks the owner once for that project, and the project profile records the answer (the laptop's command guard has a matching list of approved projects). Pre-PR checks run on the Main VM with the project's pre-PR command (in its profile), with at most three agents and two pre-PR checks at once there; two agents and one check after any out-of-memory kill. The command runs before a PR opens, before each push to an open PR, and before you ask for a clearance. Builds and tests run on GitHub CI.
 
 Load skills through the harness; the skill table is in [development-and-pr-workflow.md](references/development-and-pr-workflow.md#skills-used). For UI or design work, load `valkhana-design` first.
 

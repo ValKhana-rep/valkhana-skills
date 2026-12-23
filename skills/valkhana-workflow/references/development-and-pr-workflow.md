@@ -6,7 +6,7 @@ Back to [SKILL.md](../SKILL.md).
 
 ## How the lifecycle runs
 
-The orchestrator (Claude Opus 5.5) works in one native T3 thread per workstream. It plans, then delegates with `delegate_task`, using isolated worktrees for parallel or PR-bound work. Delegates follow the TStack skills for PR procedure. GitHub operations go through native T3 PR and CI tools. The orchestrator checks the result against the owner's acceptance criteria.
+The orchestrator (Claude Opus) works in one native T3 thread per workstream. It plans, then delegates with `delegate_task`, using isolated worktrees for parallel or PR-bound work. Delegates follow the TStack skills for PR procedure. GitHub operations go through native T3 PR and CI tools. The orchestrator checks the result against the owner's acceptance criteria.
 
 ## Step mapping
 
@@ -20,7 +20,7 @@ The orchestrator (Claude Opus 5.5) works in one native T3 thread per workstream.
 | 6 | Delegate implementation | `orchestrator_capabilities` once per thread, then `delegate_task` at medium effort (Haiku; Sonnet from fix round 6) |
 | 7 | Diagnosis | Sonnet; never swarm debugging |
 | 8 | Parallel work | `delegate_task` with `isolation:"worktree"`; 1 swarm per thread |
-| 9 | Pre-PR checks | Main VM `~/prepr/prepr-check.sh <repo> [base]`; see Validation below |
+| 9 | Pre-PR checks | The project profile's pre-PR command, on the Main VM; see Validation below |
 | 10 | Open the PR | Self-review first ([detail](#self-review-before-opening-a-pr)); `file-pr`; `pull_request_create`; `link_pull_request` |
 | 11 | Preview, then Demo | See Preview and Demo below |
 | 12 | Exact-head Opus review | Start only after the fast `root-checks` job (or the repo's equivalent) has passed on that head. One `delegate_task` review; `pull_request_read` with `include: ["diff"]` pinned to the head. Brief rules: [review-and-merge.md](review-and-merge.md#reviewer-brief) |
@@ -32,7 +32,7 @@ The orchestrator (Claude Opus 5.5) works in one native T3 thread per workstream.
 
 ## Skills used
 
-Load each skill through the harness before using it. Never modify or re-create a skill.
+Load each skill through the harness before using it. Never modify or re-create a skill. Where another skill from this repository (for example `full-send`, `full-stop`, `babysit-pr`, `file-pr`, `modernize`, `council` or `catch-up`) disagrees with this policy on the merge gate, rebasing, running tests or which `gh` to use, this policy wins.
 
 | Skill | Use |
 |---|---|
@@ -46,7 +46,7 @@ Load each skill through the harness before using it. Never modify or re-create a
 
 ## Correction, proof and reasoning skills
 
-- **`correct`.** Trigger: the owner corrects the same mistake a second time. Fix the class at the highest level that works (architecture, then types, then a lint whose error names the fix, then a test, docs last). Each class is one PR of about 400 changed lines or fewer, and each new check must fail on a real past mistake (cite the PR and SHA). Exceptions need the owner's approval. CI workflows, merge gates and rulesets are Full Stop areas (the full list is in [Self-review](#self-review-before-opening-a-pr), item f).
+- **`correct`.** Trigger: the owner corrects the same mistake a second time. Fix the class at the highest level that works (architecture, then types, then a lint whose error names the fix, then a test, docs last). Each class is one PR within the [size limit](#pr-size-and-briefs), and each new check must fail on a real past mistake (cite the PR and SHA). Exceptions need the owner's approval. CI workflows, merge gates and rulesets are Full Stop areas (the full list is in [Self-review](#self-review-before-opening-a-pr), item f).
 - **Live lane.** The ACC lane runs the AH-04 scenario (the Azure Haven booking with a retry that must not duplicate) on a PR's exact head SHA and posts its evidence as the commit status `acc-lane/evidence` and one EVIDENCE comment per PR, edited in place with a History table (no artifact). It is not a required check. `create-verification-skill` builds the repo's verify skill and its feature map. A PR that changes the ACC lane (`.github/workflows/acc-lane.yml` or `agent/lane/`) updates `.claude/skills/verify-acc/` in the same PR. For behaviour the lane does not cover, and for repos without a lane, state in the PR that the behaviour was not run live.
 - **`blast-radius`.** Trigger: before merging a change to shared booking code, retry or idempotency code, or permission code. It is not for every PR. It proves the one fact the change is safe because of, by running real code on the Main VM or in CI, never on the laptop.
 - **`in-your-own-words`.** Trigger: before delegating non-trivial work. Put the restated goal, problem, done-state and out-of-scope items at the top of the brief.
@@ -57,7 +57,7 @@ Load each skill through the harness before using it. Never modify or re-create a
 
 ## PR size and briefs
 
-- About 400 changed lines per PR, excluding generated files and lockfiles. Split larger work into PR-sized tasks.
+- About 400 changed lines of product code per PR (owner decision 2026-12-23). Tests, documents, generated files and lockfiles do not count. Split larger work into PR-sized tasks. A PR that stays larger says why in one line of its text.
 - One acceptance criterion per PR.
 - A bug fix proves the bug first: tests alone, failing in CI for the expected reason, then the fix.
 - The implementation brief carries its acceptance criteria and any accepted limitations (`L-n`) from the workstream's `POLISH-BACKLOG.md`.
@@ -67,7 +67,7 @@ Load each skill through the harness before using it. Never modify or re-create a
 Before the PR is opened, the implementer re-reads its own diff (`git diff origin/<base>...HEAD`, where `<base>` is the PR's base branch, normally `main`) against the reviewer's checklist. The fixer does the same before each fix push, against the same base. Check:
 
 - (a) The PR's one acceptance criterion is met. Say how, in one line.
-- (b) Nothing is outside the scope, and the diff is about 400 changed lines or fewer (generated files and lockfiles excluded).
+- (b) Nothing is outside the scope, and the diff has about 400 changed lines of product code or fewer (tests, documents, generated files and lockfiles excluded), or the PR says in one line why not.
 - (c) No secrets or key-shaped strings. gitleaks scans every commit. Use plain placeholders such as "test-token".
 - (d) Tests are added or updated where behaviour changed. They run on Main pre-PR checks and CI, never on the laptop.
 - (e) Docs and links are updated if a path or heading moved.
@@ -77,10 +77,10 @@ The implementer's result goes in the PR body under a "Self-review" heading, as a
 
 ## Validation
 
-- Pre-PR checks run on the Main VM with `~/prepr/prepr-check.sh <repo> [base]`. It runs ruff format and check, gitleaks over the branch range, and the root unit tests on a single worker. At most three working agents on Main.
+- Pre-PR checks run on the Main VM with the project profile's pre-PR command, tests on a single worker. At most three working agents and two pre-PR checks at once on Main; two agents and one check after any out-of-memory kill.
 - The pre-PR command must mirror the fast CI job completely, sub-projects with their own configuration included. A folder that neither runs on is never checked: find such gaps and list them.
 - Run it before a PR opens, before each push to an open PR, and before asking for a clearance.
-- The laptop runs none of these. It also runs no single test file and no one-line script such as `node -e`. Builds and tests run on GitHub CI, which is public and unlimited.
+- The laptop runs none of these. It also runs no single test file and no one-line script such as `node -e`. The only exception is code the owner approved once for that project, as recorded in the project profile. Builds and tests run on GitHub CI, which is public and unlimited.
 - Changes that deploy attach Preview and Demo evidence under a heading named "Validation" in the PR body (see below).
 
 ## Preview and Demo

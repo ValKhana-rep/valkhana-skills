@@ -39,7 +39,7 @@ Without the durable loop, use the manual lane: one exact-head review delegate, t
 5. Extend the existing, appropriately scoped Git credentials. Never copy broad tokens. Note the expiry date and set a reminder one week before it.
 6. Add `AGENTS.md` with the [project profile](#project-profile), and `CLAUDE.md` that points to it.
 7. Reference `valkhana-workflow` from them.
-8. Declare the review rule: one independent Claude Opus 5.5 review of the exact current head, per [review-and-merge.md](review-and-merge.md). External models give feedback only, except for the Sol gate.
+8. Declare the review rule: one independent Claude Opus review of the exact current head, per [review-and-merge.md](review-and-merge.md). External models give feedback only, except for the Sol gate.
 9. Declare the merge policy: `full-stop`, or conditional `full-send` together with its conditions.
 10. Add the pre-PR command to the Main VM. It runs the same steps as `root-checks`, with the same tool versions. It must cover all product code: an excluded folder is never linted anywhere.
 11. Add `changelog.d/` with one file per PR. A shared changelog file causes merge conflicts between parallel PRs.
@@ -73,8 +73,9 @@ Put this table in `AGENTS.md`. The shared rules read their project values from i
 | Fast check and required check | `root-checks`, `ci` |
 | Pre-PR command | `~/prepr/prepr-check.sh <repo>` |
 | Where lint, tests and builds must not run | the owner's laptop, including `node --test` and one-line scripts |
+| Code approved to run on the owner's laptop | none (default), or what the owner approved, with the date |
 | Jobs in one PR run, runners available, PRs in CI at once | 10, 20, 2 |
-| Security files (clearance needed) | guards, permission checks, tokens, redaction, sessions |
+| Security files and exemptions (clearance needed) | guards, permission checks, tokens, redaction, sessions |
 | Full Stop paths | `.github/`, `deploy/`, `AGENTS.md`, `SECURITY.md`, credentials and roles |
 | Sensitive areas (external review before merge) | customer data, booking writes, staff handoff, what the AI may do, public endpoints |
 | Environments | Preview, Demo, and what is made by hand on each |
@@ -124,7 +125,7 @@ below are mandatory here even if that skill is unavailable.
 [the table from repository-onboarding.md, filled in]
 
 ## Pull requests
-- Every PR needs one independent Claude Opus 5.5 review of the exact current
+- Every PR needs one independent Claude Opus review of the exact current
   head SHA, returning PASS. The implementing model never reviews its own
   change. New commits require a fresh review.
 - Do not substitute a reviewer. If the Opus review or a gate cannot be

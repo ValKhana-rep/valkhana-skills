@@ -9,7 +9,7 @@ Back to [SKILL.md](../SKILL.md).
 | Environment | Responsibility |
 |---|---|
 | Main AWS VM | Primary remote development, orchestration, implementation, GitHub integration, PR reviews and production workflows. T3 runs under the T3 service account as a systemd user service. |
-| Windows Desktop (OMEN laptop) | Local development, administration and remote client. Reaches Main through native T3 linked environments. No lint, tests or builds here. |
+| Windows Desktop (OMEN laptop) | Local development, administration and remote client. Reaches Main through native T3 linked environments. No lint, tests or builds here, unless the project profile records the owner's approval. |
 | Hub (i3 Ubuntu server) | Container, site and end-to-end work, and the ACC Preview and Demo deployments. |
 
 - Mobile access is through T3 Connect.
@@ -48,7 +48,7 @@ Before proposing anything new, check this table. Most needs are already covered.
 
 **Production PR system.** Repository-agnostic once access and configuration exist: TStack skills, native T3 PR and CI tools, the GitHub App integration, event-driven PR monitoring, the Opus review, repository policy files (AGENTS.md or CLAUDE.md), deterministic CI with rulesets, and an optional daily reconciliation report.
 
-**Durable PR loop.** A T3 workflow on the Windows Desktop (`valkhana-pr-review-pilot`, v11), started by hand for one PR. It checks the exact head, asks for security and Full Stop clearances, runs the Opus review and the fix rounds, and enqueues the merge. It is pinned to the first project: its repository, checkout, job names, protected paths and notify thread are constants. **It cannot run another repository.** The missing loop does not mean missing PR capability: the manual lane has the same gates. A second repository gets its own versioned copy or a loop that reads a profile, only when the volume needs it and the owner approves. It then needs trust-model validation, offline refusal fixtures, a smoke test of the stop message, and G1 and G3. The earlier pilot-v6 on Main is retired.
+**Durable PR loop.** A T3 workflow (`valkhana-pr-review-pilot`), started by hand for one PR on the machine that coordinates. It checks the exact head, asks for security and Full Stop clearances, runs the Opus review and the fix rounds, and enqueues the merge. It is pinned to the first project: its repository, checkout, job names, protected paths and notify thread are constants. **It cannot run another repository.** The missing loop does not mean missing PR capability: the manual lane has the same gates, and the merging thread applies them by hand ([review-and-merge.md](review-and-merge.md#merging-by-hand)). A second repository gets its own versioned copy or a loop that reads a profile, only when the volume needs it and the owner approves. It then needs trust-model validation, offline refusal fixtures, a smoke test of the stop message, and G1 and G3. The earlier pilot-v6 on Main is retired.
 
 ## Security and reliability posture
 
