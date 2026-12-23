@@ -19,7 +19,7 @@ Rules:
 
 - A missing review never counts as PASS.
 - A PASS never carries to a newer head. Every new commit needs a fresh review.
-- Record each verdict as ONE PR comment: `PASS|FAIL <sha> round N — <one-line reason>`. Follow the leaving-pr-comments style: no secrets, IPs, hostnames or private paths. GitHub does not enforce AI approvals, so this comment is the record.
+- Record each verdict as ONE PR comment: `PASS|FAIL <full sha> round N — <one-line reason>`. It is there before the PR is queued. If the review ran in another thread or before the PR opened, whoever opens or queues the PR posts it and counts the earlier rounds. Follow the leaving-pr-comments style: no secrets, IPs, hostnames or private paths. GitHub does not enforce AI approvals, so this comment is the record.
 - The implementing model never reviews its own change. A reviewer works from the diff, not from another reviewer's findings.
 
 Evidence for the rules: 1 of 31 Opus reviews approved on the first round before the self-review and pre-PR checks existed. From 2026-12-19 to 12-22 it was 17 of the 20 merged PRs that have a recorded review.
@@ -61,6 +61,16 @@ When a head touches a security file, the PR loop asks `Security check: coordinat
 
 The strings are `SOL CLEAR #<n> at <full sha>` and `FULL STOP OK #<n> at <full sha>`. The second one quotes the owner approval it rests on. The coordinator sends both directly to the thread that runs the loop. The rules for giving, asking and withdrawing a clearance are in [coordination.md](coordination.md#clearances).
 
+### Merging by hand
+
+The loop asks for the two clearances by itself. Nothing does when a thread merges by hand. Before queueing, that thread:
+
+1. compares the PR's changed files (old and new names) with the profile's security files, Full Stop paths and sensitive areas;
+2. checks that each clearance those lists need exists for the exact head, and notes it in one PR comment with the full SHA;
+3. checks that the verdict comment exists for the exact head.
+
+The first project's loop carries its security list as a built-in pattern. Keep that pattern and the profile row the same.
+
 ## Review triggers
 
 - Reviews run on events: a PR opened or updated, a milestone, or a real decision that needs a second view.
@@ -72,6 +82,7 @@ The strings are `SOL CLEAR #<n> at <full sha>` and `FULL STOP OK #<n> at <full s
 - Round 1 lists ALL findings at once, so the implementer fixes them in one round.
 - Round 2 and later are delta reviews. The reviewer gets the prior findings plus the interdiff from the last reviewed SHA (`git diff <lastReviewedSha> <head>`). The verdict is still exact-head: it covers the new head.
 - A new blocker must name the requirement it breaks, the scenario, and the impact. A blocker without all three is not blocking.
+- For each new or changed call to an outside library, the reviewer opens the pinned source on the path our configuration selects, and names any test stand-in that accepts more than the real library does.
 - The brief repeats the machine rule: no lint, tests, builds or one-line scripts where the project profile forbids them. Reviewers broke this rule as well as implementers.
 - Deferred and polish items (`P-n` in POLISH-BACKLOG, and `L-n` limitations) are passed into the brief. The reviewer does not re-raise them.
 
@@ -143,4 +154,4 @@ Output table:
 ## Findings that do not block
 
 - Minor findings that are real but not worth a fix round go to the workstream's `POLISH-BACKLOG.md`. Do not run a fix round for them.
-- Gaps that cannot be solved are logged as limitations `L-n` in the same file, with the reason.
+- Gaps that cannot be solved are logged as limitations in the same file, with the reason. Number them as in [maintenance-and-limitations.md](maintenance-and-limitations.md#known-and-accepted-limitations).

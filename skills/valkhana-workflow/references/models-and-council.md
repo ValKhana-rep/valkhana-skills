@@ -10,9 +10,9 @@ Claude roles run at **Medium** effort. The two external scouts, Sol and Helium, 
 
 | Role | Model | Harness | T3 provider and model id |
 |---|---|---|---|
-| Orchestrator and PR reviewer | Claude Opus 5.5 | Claude Code | `claudeAgent` / `claude-opus-5-5` |
+| Orchestrator and PR reviewer | Claude Opus 5.6 | Claude Code | `claudeAgent` / `claude-opus-5-6` |
 | Implementation, fixes (rounds 1-5), research, docs | Claude Haiku 5.5 | Claude Code | `claudeAgent` / `claude-haiku-5-5` |
-| Fix rounds 6 and later, diagnosis | Claude Sonnet 5.5 | Claude Code | `claudeAgent` / `claude-sonnet-5-5` |
+| Fix rounds 6 and later, diagnosis | Claude Sonnet 5.6 | Claude Code | `claudeAgent` / `claude-sonnet-5-6` |
 
 Set effort explicitly in `target.options`: medium for the Claude roles, low for Sol and Helium. Claude Fable is not used for swarm work.
 
@@ -62,7 +62,7 @@ Council is for real decisions and milestones, not routine work. It never substit
 
 - Brief: 5 KB or less. No repository browsing; the brief carries what the council needs.
 - No fixed-interval council (no six-hourly council).
-- Seats: Claude Opus 5.5 (`claudeAgent` / `claude-opus-5-5`) for the Anthropic perspective, and Claude Sonnet 5.5 (`claudeAgent` / `claude-sonnet-5-5`) for requirements alignment, feasibility and maintainability. Sol may join as a feedback seat.
+- Seats: Claude Opus for the Anthropic perspective, and Claude Sonnet (ids in the roster above) for requirements alignment, feasibility and maintainability. Sol may join as a feedback seat.
 - GPT Astra and Gemini Hydrogen are not active. They return only if the owner says so.
 - ValKhana runs the council at medium effort. This overrides the vendored `council` skill, which asks for high reasoning effort. This is the only place this override is stated; other files link here.
 - Load the bare `council` skill through the harness. Do not use a plugin variant.

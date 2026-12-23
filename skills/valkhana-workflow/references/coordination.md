@@ -14,6 +14,8 @@ The rules come from a full day of real work on the first project (2026-12-22). E
 | Execution thread | Runs the PR loop, the merge lane and deployments | Clear security or Full Stop files |
 | Swarm thread | Builds and fixes branches, keeps its CI slots full | Merge around the loop |
 
+A thread on another machine can help as an extra worker. It takes one assigned item at a time from the coordinator, on its own branch, and never coordinates or merges.
+
 A small project can put all three in one thread. Two rules stay: the implementing model never reviews its own change, and an agent message is never the owner's approval.
 
 ## Keep the lane full
@@ -26,6 +28,7 @@ Runners are the limit, not agents. An idle slot while finished work waits is a d
 - **Do not wait for a merge to start the next review.** Queue every PR that is green and cleared. The review pool keeps them in order.
 - **Order by value.** First what a deployment waits for, then other product changes, then tests and documents.
 - **Look for conflicts early.** After each merge, run `git merge-tree` for the waiting branches against the new base, and between branches that touch the same file.
+- **Test the group together.** When several finished branches change the same package, or one adds a repository-wide check, merge them in a scratch worktree on Main and run that package's tests once before you ask for clearances. A clean `git merge-tree` shows no clash in meaning. Two finished PRs each passed alone and failed together.
 - **Blocked PR.** Skip it and take the next one. Do not hold the slot for a fixed order.
 - **Watch for events, never poll.** The watcher must wake on a failed review, a new head pushed by a fixer, a question and the end of a run. A watcher that saw only questions missed a failed review and a changed head.
 
@@ -54,6 +57,7 @@ A clearance answers one stop for one exact head. The strings are in [review-and-
 
 - **Bug fix:** push the tests alone first and let CI show them failing for the expected reason. Then push the fix.
 - **A test that never ran proves nothing.** Check that the count is above zero. One test class passed review while its setup failed and it ran no test.
+- **A stand-in is never more forgiving than the real thing.** Each boundary to an outside library, service or clock has at least one test that runs the real pinned code, with only the network replaced. A fake job runner accepted a shutdown callback that the real one refuses, so every real call would have failed at its start for five days while all tests and reviews passed.
 - **Say what did not run**, and where its first run will be.
 - **New idea on top of a framework:** list every framework function that assumes the old one. Treatment lengths were added over a 30-minute grid, and three later bugs came from functions that still assumed 30 minutes.
 - **Removing or replacing something with tests:** the same guarantees must be tested at the new place.
@@ -61,12 +65,16 @@ A clearance answers one stop for one exact head. The strings are in [review-and-
 ## Parts that belong together
 
 - State in each PR which parts land together and which deploy together. Main must be safe after each single merge.
+- **Work left for later gets a task before the PR merges.** "Not registered yet", "follow-up" and "later PR" each become a row in the workstream's task list. A note in a README, spec or PR body is not a task. One whole slice and nine follow-ups were lost that way.
 - Two tasks never share a worktree.
-- With squash merges, a stacked PR still carries its parent's commits. Leave it if the queue takes it; rebase only on a real conflict and compare with `git range-diff`.
+- With squash merges, a stacked PR still carries its parent's commits. Leave it if the queue takes it; rebase only on a real conflict. After the parent was squash-merged, move only the child's own commits: `git rebase --onto origin/main <last parent commit in the child branch>`. A plain rebase replays the parent's commits as conflicts. Then compare with `git range-diff`.
 
 ## Messages between threads
 
 Put in one message: PR or branch, full head SHA, what changed since the last head the reader saw, which checks ran and which did not, and the decision needed with your recommendation. Copy SHAs from command output. Report a broken rule at once and name the change that stops it from happening again.
+
+- **Technical claims.** A claim about library behaviour, timing or data loss names the file and line, the configuration that selects that path, and whether it was run or only read. Until a second reader confirms it, tell the owner that it is not confirmed yet.
+- **The owner** gets a message when something merged, failed, needs a decision or corrects an earlier message, and an answer when the owner asks. "Nothing changed" is not a message.
 
 ## Deployment window
 

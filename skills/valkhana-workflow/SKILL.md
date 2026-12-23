@@ -20,7 +20,7 @@ Native first (T3 Code, harness, GitHub), then configuration of what exists, then
 - Rebuild completed infrastructure, duplicate skills, or reimplement native features.
 - Create role personas ("security engineer", "frontend optimizer") or bots. Use general reviewers.
 - Put a secret in chat. Request it through T3 `request_secret` only.
-- Lint, test or build on the laptop (OMEN), not even one test file or a `node -e` line. Every brief says so, reviewer briefs too. Builds and tests run on GitHub CI.
+- Lint, test or build on the laptop (OMEN), not even one test file or a `node -e` line, unless the project profile records the owner's approval for that project. Every brief says so, reviewer briefs too. Builds and tests run on GitHub CI.
 - Post outside the owner's repositories without explicit approval of the final text.
 
 ## Correction, proof and reasoning
@@ -43,9 +43,9 @@ Two principles that apply everywhere:
 
 | Role | Model (T3 provider / id) |
 |---|---|
-| Orchestrator and PR reviewer | Claude Opus 5.5 (`claudeAgent` / `claude-opus-5-5`) |
+| Orchestrator and PR reviewer | Claude Opus 5.6 (`claudeAgent` / `claude-opus-5-6`) |
 | Implementation, fixes (rounds 1-5), research, docs | Claude Haiku 5.5 (`claudeAgent` / `claude-haiku-5-5`) |
-| Fix rounds 6 and later, diagnosis | Claude Sonnet 5.5 (`claudeAgent` / `claude-sonnet-5-5`) |
+| Fix rounds 6 and later, diagnosis | Claude Sonnet 5.6 (`claudeAgent` / `claude-sonnet-5-6`) |
 | Claude Fable | Not for swarm work |
 | Codex Sol 6.2 (`codex` / `gpt-6.2-sol`), security and code bugs, read-only, low effort | Permanent. Feedback only, except the sensitive-PR Sol gate. At most 50 reviews a week; pause at 50% weekly Codex usage |
 | Codex Astra and Antigravity Gemini Hydrogen | Not active. They return only if the owner says so |
@@ -91,7 +91,7 @@ Mechanics, the merge lane and the PR sweep: [review-and-merge.md](references/rev
 
 ## Machine rule
 
-The laptop (OMEN) runs no lint, tests or builds. Pre-PR checks run on the Main VM with the project's pre-PR command (in its profile), with at most three agents there, two after any out-of-memory kill. The command runs before a PR opens, before each push to an open PR, and before you ask for a clearance. Builds and tests run on GitHub CI.
+The laptop (OMEN) runs no lint, tests or builds by default. If a project's design needs its code to run there, the coordinator asks the owner once for that project, and the project profile records the answer. Pre-PR checks run on the Main VM with the project's pre-PR command (in its profile), with at most three agents and two pre-PR checks at once there; two agents and one check after any out-of-memory kill. The command runs before a PR opens, before each push to an open PR, and before you ask for a clearance. Builds and tests run on GitHub CI.
 
 Load skills through the harness; the skill table is in [development-and-pr-workflow.md](references/development-and-pr-workflow.md#skills-used). For UI or design work, load `valkhana-design` first.
 

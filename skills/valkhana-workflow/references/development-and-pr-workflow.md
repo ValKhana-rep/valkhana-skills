@@ -6,7 +6,7 @@ Back to [SKILL.md](../SKILL.md).
 
 ## How the lifecycle runs
 
-The orchestrator (Claude Opus 5.5) works in one native T3 thread per workstream. It plans, then delegates with `delegate_task`, using isolated worktrees for parallel or PR-bound work. Delegates follow the TStack skills for PR procedure. GitHub operations go through native T3 PR and CI tools. The orchestrator checks the result against the owner's acceptance criteria.
+The orchestrator (Claude Opus) works in one native T3 thread per workstream. It plans, then delegates with `delegate_task`, using isolated worktrees for parallel or PR-bound work. Delegates follow the TStack skills for PR procedure. GitHub operations go through native T3 PR and CI tools. The orchestrator checks the result against the owner's acceptance criteria.
 
 ## Step mapping
 
@@ -20,7 +20,7 @@ The orchestrator (Claude Opus 5.5) works in one native T3 thread per workstream.
 | 6 | Delegate implementation | `orchestrator_capabilities` once per thread, then `delegate_task` at medium effort (Haiku; Sonnet from fix round 6) |
 | 7 | Diagnosis | Sonnet; never swarm debugging |
 | 8 | Parallel work | `delegate_task` with `isolation:"worktree"`; 1 swarm per thread |
-| 9 | Pre-PR checks | Main VM `~/prepr/prepr-check.sh <repo> [base]`; see Validation below |
+| 9 | Pre-PR checks | The project profile's pre-PR command, on the Main VM; see Validation below |
 | 10 | Open the PR | Self-review first ([detail](#self-review-before-opening-a-pr)); `file-pr`; `pull_request_create`; `link_pull_request` |
 | 11 | Preview, then Demo | See Preview and Demo below |
 | 12 | Exact-head Opus review | Start only after the fast `root-checks` job (or the repo's equivalent) has passed on that head. One `delegate_task` review; `pull_request_read` with `include: ["diff"]` pinned to the head. Brief rules: [review-and-merge.md](review-and-merge.md#reviewer-brief) |
@@ -32,7 +32,7 @@ The orchestrator (Claude Opus 5.5) works in one native T3 thread per workstream.
 
 ## Skills used
 
-Load each skill through the harness before using it. Never modify or re-create a skill.
+Load each skill through the harness before using it. Never modify or re-create a skill. Where a vendored skill (`full-send`, `full-stop`, `babysit-pr`, `file-pr`, `modernize`, `council`) disagrees with this policy on the merge gate, rebasing, running tests or which `gh` to use, this policy wins.
 
 | Skill | Use |
 |---|---|
@@ -77,10 +77,10 @@ The implementer's result goes in the PR body under a "Self-review" heading, as a
 
 ## Validation
 
-- Pre-PR checks run on the Main VM with `~/prepr/prepr-check.sh <repo> [base]`. It runs ruff format and check, gitleaks over the branch range, and the root unit tests on a single worker. At most three working agents on Main.
+- Pre-PR checks run on the Main VM with the project profile's pre-PR command, tests on a single worker. At most three working agents and two pre-PR checks at once on Main; two agents and one check after any out-of-memory kill.
 - The pre-PR command must mirror the fast CI job completely, sub-projects with their own configuration included. A folder that neither runs on is never checked: find such gaps and list them.
 - Run it before a PR opens, before each push to an open PR, and before asking for a clearance.
-- The laptop runs none of these. It also runs no single test file and no one-line script such as `node -e`. Builds and tests run on GitHub CI, which is public and unlimited.
+- The laptop runs none of these. It also runs no single test file and no one-line script such as `node -e`. The only exception is code the owner approved once for that project, as recorded in the project profile and in the laptop guard's approved-projects file. Builds and tests run on GitHub CI, which is public and unlimited.
 - Changes that deploy attach Preview and Demo evidence under a heading named "Validation" in the PR body (see below).
 
 ## Preview and Demo

@@ -69,7 +69,7 @@ Review these weekly. If opened:finished drifts above 1:1, stop spawning new work
 | Helium ends on 2026-12-30 unless the owner renews it; Astra and Hydrogen are not active | The build loop stays Claude-only; see [models-and-council.md](models-and-council.md#out-of-service-and-when-it-returns) |
 | The review loop cannot verify that a clearance text came from the coordinator | The execution thread accepts it only as a direct message; see [coordination.md](coordination.md#clearances) |
 
-Accepted limitations are not reopened for infrastructure work. Limitations found in a workstream are logged as `L-n` in its `POLISH-BACKLOG.md`.
+Accepted limitations are not reopened for infrastructure work. Limitations found in a workstream are logged as `L-n` in its `POLISH-BACKLOG.md`. Parallel branches pick the same next number, so a new entry carries its slice or branch: `L-<slice>-<n>`, for example `L-F2-1`. Existing numbers stay.
 
 ## Skill distribution and updates
 
