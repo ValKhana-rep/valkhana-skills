@@ -49,7 +49,7 @@ Two principles that apply everywhere:
 | Claude Fable | Not for swarm work |
 | Codex Sol 6.2 (`codex` / `gpt-6.2-sol`), security and code bugs, read-only, low effort | Permanent. Feedback only, except the sensitive-PR Sol gate. At most 50 reviews a week; pause at 50% weekly Codex usage |
 | Codex Astra and Antigravity Gemini Hydrogen | Not active. They return only if the owner says so |
-| Antigravity Gemini Helium (`antigravity` / `gemini-helium`), performance and code-health scout, read-only, low effort | Ask the owner first until Antigravity usage resets; after that, at most 2 checks a week, until 2026-12-30 unless the owner renews it. It never holds a merge |
+| Antigravity Gemini Helium (`antigravity` / `gemini-helium`), performance and code-health scout, read-only, low effort | Ask the owner first until Antigravity usage resets; after that, at most 2 checks a week, until 2026-12-30, when the role ends. It never holds a merge |
 
 No fast mode: every subagent and workflow agent runs at medium effort, except the external scouts (Sol and Helium), which run at low. Fast mode is off everywhere.
 
@@ -58,7 +58,7 @@ Builds use the orchestrator's own model family (Claude). Other families never si
 ## Lifecycle
 
 1. Confirm the objective, constraints and acceptance criteria; inspect existing functionality first.
-2. Plan proportionately. Swarm only planned, independent, PR-sized tasks; never debugging, design or infrastructure. A PR is about 400 changed lines (excluding generated files and lockfiles) with one acceptance criterion ([development-and-pr-workflow.md](references/development-and-pr-workflow.md#pr-size-and-briefs)).
+2. Plan proportionately. Swarm only planned, independent, PR-sized tasks; never debugging, design or infrastructure. A PR is about 400 changed lines of product code (tests, documents and generated files do not count) with one acceptance criterion ([development-and-pr-workflow.md](references/development-and-pr-workflow.md#pr-size-and-briefs)).
 3. Implement in isolated worktrees. Self-review the diff before opening a PR ([detail](references/development-and-pr-workflow.md#self-review-before-opening-a-pr)). Run pre-PR checks on the Main VM.
 4. Open the PR with `file-pr`. For changes that deploy, Preview then Demo is mandatory. Repos with nothing to deploy skip it. Only a recorded owner decision moves it to a deployment window.
 5. Once the fast `root-checks` job (or the repo's equivalent) has passed on that head, get one exact-head Opus review; fix blocking findings; re-review every new head.

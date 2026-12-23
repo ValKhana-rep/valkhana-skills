@@ -18,7 +18,7 @@ Set effort explicitly in `target.options`: medium for the Claude roles, low for 
 
 ## Out of service, and when it returns
 
-Sol 6.2 is permanent (owner decision 2026-12-22). Helium ends on 2026-12-30 unless the owner renews it.
+Sol 6.2 is permanent (owner decision 2026-12-22). Helium ends on 2026-12-30 (owner decision 2026-12-23). It returns only if the owner says so.
 
 Owner decision 2026-12-18 made the build and review loop Claude-only. Since 2026-12-22 Sol reviews sensitive PRs for security and code bugs, read-only and at low effort. The Sol gate and the security-file stop have no end date.
 
@@ -27,7 +27,7 @@ Owner decision 2026-12-18 made the build and review loop Claude-only. Since 2026
 | Codex GPT-6.2 Sol | PR review, complex escalation; security and code bugs | Permanent since 2026-12-22, low effort, read-only; feedback only, except the sensitive-PR Sol gate; budget applies | In service |
 | Codex GPT-6.2 Astra | Council, OpenAI seat | Not active | Only if the owner says so |
 | Antigravity Gemini 4 Hydrogen | Council, Google seat | Not active; never an implementer | Only if the owner says so; feedback only |
-| Antigravity Gemini Helium (`gemini-helium`) | Performance and code-health scout | Read-only, low effort; one area at a time; never holds a merge | Ask the owner first until Antigravity usage resets; after that, at most 2 checks a week, until 2026-12-30 unless the owner renews it |
+| Antigravity Gemini Helium (`gemini-helium`) | Performance and code-health scout | Read-only, low effort; one area at a time; never holds a merge | Ask the owner first until Antigravity usage resets; after that, at most 2 checks a week, until 2026-12-30, when the role ends |
 
 Gemini Hydrogen is the only Gemini council seat name. Helium is a scout, not a council seat. (History: the former Gemini 4 Neon council seat is retired; do not use that name.)
 
@@ -72,5 +72,5 @@ Council is for real decisions and milestones, not routine work. It never substit
 
 - Sol: at most 50 reviews a week, and pause when the weekly Codex usage reaches 50% (owner decision 2026-12-22). Read the percentage in the Codex logs before a run. Measured: 17 reviews took the week from 3% to 8%.
 - Sol: low effort, read-only. Put related branches in one run.
-- Helium: ask the owner first until Antigravity usage resets; after that, at most 2 checks a week, until 2026-12-30 unless the owner renews it. Stop at the first quota error. T3 cannot show Antigravity quota.
+- Helium: ask the owner first until Antigravity usage resets; after that, at most 2 checks a week, until 2026-12-30, when the role ends. Stop at the first quota error. T3 cannot show Antigravity quota.
 - Spread external usage across the week. Rotate PR sweeps by what changed.
