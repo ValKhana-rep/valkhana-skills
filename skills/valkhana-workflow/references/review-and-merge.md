@@ -100,6 +100,10 @@ The first project's loop carries its security list as a built-in pattern. Keep t
 - A PR that is BEHIND the base branch can be queued without a rebase. The queue builds and tests it on top of the current base and the entries ahead of it, and merges only if `ci` passes there. Do not rebase just to clear BEHIND.
 - BEHIND override: on merge-queue repos BEHIND is never a reason to rebase; rebase only on DIRTY/conflict. This overrides the vendored babysit-pr, full-send and full-stop instructions. Do not edit those vendored skills.
 - Auto-generate CI test lists. Do not keep a shared hand-edited list file.
+- **Watch job times against their limits.** Act when a job reaches 80% of its time limit. A test job at 14.7 of 15 minutes threw PRs out of the queue although no test had failed. Splitting its tests into parallel parts, with a check that every collected test ran, brought it to 5 minutes.
+- **Queue the change that repairs or speeds up CI first.** The entries behind it are then tested with it.
+- **Cancelling a run must not dequeue a PR.** Check what a tool cleans up after a cancel. One cancelled loop run took a PR out of the queue that somebody else had put there.
+- **Early CI for a stacked PR.** A branch built on the merge queue's own commit of the PR ahead starts its CI early. It can be queued only after that commit is on main; before that GitHub removes it (`invalid_merge_commit`).
 - Run merge trains on purpose, before a queue builds, not as a standing habit.
 - `full-stop`: the owner merges, for example `gh pr merge --match-head-commit <reviewedSha>`.
 - `full-send`: the gated `pull_request_merge` with `expectedHeadSha`; use its auto or stack options where available.

@@ -58,6 +58,7 @@ A clearance answers one stop for one exact head. The strings are in [review-and-
 - **Bug fix:** push the tests alone first and let CI show them failing for the expected reason. Then push the fix.
 - **A test that never ran proves nothing.** Check that the count is above zero. One test class passed review while its setup failed and it ran no test.
 - **A stand-in is never more forgiving than the real thing.** Each boundary to an outside library, service or clock has at least one test that runs the real pinned code, with only the network replaced. A fake job runner accepted a shutdown callback that the real one refuses, so every real call would have failed at its start for five days while all tests and reviews passed.
+- **Run whole calls before you review the pieces.** When a feature crosses several parts, one test drives the real parts together from start to end, with only the network and the outside service replaced, before the per-PR reviews begin. A held AI whose audio track stayed published was never counted as silent, so every staff transfer would have ended after 2 seconds. It sat on main for six days and passed every review, because each test used only its own part.
 - **Say what did not run**, and where its first run will be.
 - **New idea on top of a framework:** list every framework function that assumes the old one. Treatment lengths were added over a 30-minute grid, and three later bugs came from functions that still assumed 30 minutes.
 - **Removing or replacing something with tests:** the same guarantees must be tested at the new place.
@@ -69,6 +70,14 @@ A clearance answers one stop for one exact head. The strings are in [review-and-
 - Two tasks never share a worktree.
 - With squash merges, a stacked PR still carries its parent's commits. Leave it if the queue takes it; rebase only on a real conflict. After the parent was squash-merged, move only the child's own commits: `git rebase --onto origin/main <last parent commit in the child branch>`. A plain rebase can replay the parent's commits and cause false conflicts. Then compare with `git range-diff`.
 
+## Closing a round
+
+- **Write the finish line down once**, as a short list, when the closing phase starts, and tell the owner. Add to it only a fault that breaks the product, loses records or money, or is a safety risk. Everything else is one backlog line. If the list grows, say so at once and why.
+- **Run the end-to-end audit first in the closing phase, not last.** Each fault it finds adds a build, a review and a merge.
+- **Do not call a change the last one, or sign-off near, while an audit is still open.** The first project said so for ten hours while each round of checks found more work.
+- **Report a state only after reading it.** A PR that is gone from the merge queue can be merged or thrown out. Read its state first.
+- **An audit result belongs to one tree.** Record the tree hash and compare it with the final main before sign-off.
+
 ## Messages between threads
 
 Put in one message: PR or branch, full head SHA, what changed since the last head the reader saw, which checks ran and which did not, and the decision needed with your recommendation. Copy SHAs from command output. Report a broken rule at once and name the change that stops it from happening again.
@@ -79,8 +88,10 @@ Put in one message: PR or branch, full head SHA, what changed since the last hea
 ## Deployment window
 
 - **Written runbook. The owner approves the window before it starts.** The coordinator approves the runbook within that decision. It holds exact inputs, the check after each step, a rollback for each phase, and a list of open points. The coordinator reads all of it, scripts included.
+- **A go names the hash** of the reviewed set of scripts. A changed file voids the go. Conditions on the main branch say "contains the commit", because later merges move it.
 - **Freeze the commit** when the image build starts. Later merges wait for the next window.
 - **Backups right before the start**, copied off the volume, with a restore already tested on a scratch site.
+- **Read what the backup command cleans up.** A framework can delete older backups when it makes a new one, or on its own schedule. Compare the backups folder before and after.
 - **Read-only evidence script** before and after each phase, so that a difference is visible. It prints names, counts and hashes, never values.
 - **Preview first, then stop.** The coordinator reads the evidence before anything on Demo changes.
 - **No new credentials to make a check possible.** Use test logins that exist for this purpose, or do the check in-process and label it so.
